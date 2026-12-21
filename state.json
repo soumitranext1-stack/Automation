@@ -1,37 +1,45 @@
 {
   "part": 1,
-  "story_id": "sk_01_flat304_knock",
-  "protagonist": "Sudip",
-  "bank_index": 0,
-  "used_story_ids": [],
-  "asset_fallbacks": [],
   "history": [
     "2:14 AM par Sudip ke flat 304 mein do normal knock hue. Peephole se ek aam padosi khada tha, polite voice mein bola Blinkit parcel niche gir gaya tha. Sudip ne app khola—koi order tha hi nahi. Tabhi corridor ka CCTV light blink hua aur WhatsApp voice note aaya jiske peeche uske hi room ka fan sunai diya."
+  ],
+  "media_id": null,
+  "protagonist": "Sudip",
+  "story_id": "sk_01_flat304_knock",
+  "bank_index": 0,
+  "used_story_ids": [],
+  "asset_fallbacks": [
+    {
+      "requested": "phone",
+      "resolved": "cctv",
+      "tier": "tag_match",
+      "story_id": "sk_01_flat304_knock",
+      "at": "2026-12-21T20:14:44.254820+00:00"
+    }
   ],
   "titles": [
     "Raat 2:14 Knock"
   ],
-  "a": "दरवाज़ा मत खोलो",
-  "b": "वॉइस नोट चलाओ",
-  "a_h": "Darwaza mat kholo",
-  "b_h": "Voice note chalao",
-  "villain": "neighbor",
-  "style": "2:14 AM Door Knock — two normal knocks claiming Blinkit/parcel dropped outside flat 304",
   "character_lock": "Indian male, early 20s, lean-fit build, neat dark short-cropped hair, natural light stubble clipped smoothly to jawline; dark charcoal zip hoodie or muted navy overshirt, matte black smartphone",
   "entity_profile": "upper-floor neighbor in plain polo tee",
   "losing_branch": null,
   "last_votes": {
-    "A": 0,
-    "B": 0,
+    "winner": "A",
     "total": 0,
-    "winner": "A"
+    "A": 0,
+    "B": 0
   },
-  "media_id": null,
   "published": {
     "instagram": [],
     "facebook": [],
     "youtube": []
   },
   "token_health": null,
-  "updated_at": "2026-12-21T00:00:00+00:00"
+  "updated_at": "2026-12-21T20:16:38.400297+00:00",
+  "a": "दरवाज़ा मत खोलो",
+  "b": "वॉइस नोट चलाओ",
+  "a_h": "Darwaza mat kholo",
+  "b_h": "Voice note chalao",
+  "villain": "neighbor",
+  "style": "2:14 AM Door Knock — two normal knocks claiming Blinkit/parcel dropped outside flat 304"
 }
