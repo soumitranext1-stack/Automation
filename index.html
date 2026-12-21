@@ -7,10 +7,10 @@
 <style>
 body{margin:0;background:#0e0c1e;color:#eee;font:16px system-ui,sans-serif}
 main{max-width:420px;margin:auto;padding:20px}
-button,input,a.b{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font:inherit;display:block;text-align:center}
+button,input,select,a.b{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font:inherit;display:block;text-align:center}
 button,a.b{background:#e5485d;color:#fff;font-weight:600;text-decoration:none}
 button:disabled{opacity:.5}
-input{background:#1d1a35;color:#fff}
+input,select{background:#1d1a35;color:#fff}
 progress{width:100%;height:18px}
 video{width:100%;border-radius:12px;background:#000}
 article{margin:24px 0;border-top:1px solid #2c2850;padding-top:12px}
@@ -25,7 +25,8 @@ article h3{margin:0 0 8px}
 <input id="tok" type="password" placeholder="GitHub token yahan paste karo">
 <button id="save">Token save karo</button>
 </div>
-<button id="start">▶ 3 nayi video banao</button>
+<select id="part"><option value="0">Auto (agla part)</option><option value="1">Test: Part 1</option><option value="2">Test: Part 2</option><option value="3">Test: Part 3</option><option value="4">Test: Part 4</option><option value="5">Test: Part 5</option></select>
+<button id="start">▶ 1 video banao</button>
 <progress id="bar" max="100" value="0"></progress>
 <p id="msg">Taiyaar</p>
 <div id="drafts"></div>
@@ -75,7 +76,7 @@ async function drafts() {
   }
 }
 
-const busy = on => document.querySelectorAll("#start, #drafts button").forEach(b => b.disabled = on);
+const busy = on => document.querySelectorAll("#start, #part, #drafts button").forEach(b => b.disabled = on);
 
 async function follow(run) {
   busy(true);
@@ -111,7 +112,7 @@ async function start(inputs) {
     throw new Error("Run nahi mila, page refresh karo");
   } catch (e) { fail(e); }
 }
-$("start").onclick = () => start({ action: "make" });
+$("start").onclick = () => start({ action: "make", part: $("part").value });
 
 $("save").onclick = () => {
   token = $("tok").value.trim(); $("tok").value = "";
