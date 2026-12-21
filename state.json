@@ -1,7 +1,34 @@
 {
- "part": 1,
- "history": [
-  "कबीर उस पुरानी हवेली के सामने अकेला खड़ा था। रात के सन्नाटे में मूसलाधार बारिश हो रही थी। अचानक हवेली का भारी दरवाज़ा अपने आप खुल गया। अंदर से किसी के कदमों की धीमी आहट आई। कबीर ने टॉर्च जलाई और भीतर कदम रखा। तभी सीढ़ियों के पास एक अजीब परछाईं दिखी।"
- ],
- "media_id": null
+  "part": 1,
+  "story_id": "sudip-2026-01",
+  "protagonist": "Sudip",
+  "history": [
+    "रात 2:14 बजे सुदीप के फ्लैट 304 पर दो नॉर्मल नॉक हुए। पीपहोल से बाहर एक साधारण पड़ोसी पार्सल लिए खड़ा था। उसने शांत आवाज़ में कहा, भाई गेट खोल, तेरा पार्सल नीचे गिर गया था। सुदीप ने डिलीवरी ऐप खोला, वहाँ कोई ऑर्डर नहीं था। तभी कॉरिडोर की सीसीटीवी लाइट बंद हो गई और फोन पर एक वॉइस नोट आया।"
+  ],
+  "titles": [
+    "Raat 2:14 Knock"
+  ],
+  "a": "दरवाज़ा मत खोलो",
+  "b": "वॉइस नोट चलाओ",
+  "a_h": "Darwaza mat kholo",
+  "b_h": "Voice note chalao",
+  "villain": "neighbor",
+  "style": "Doorbell / Peephole Knock — late-night knock / parcel or voice-note excuse outside the main door",
+  "character_lock": "Indian male, early 20s, lean-fit build, neat dark short-cropped hair, light stubble; dark charcoal zip hoodie or muted navy overshirt over plain heather-grey t-shirt, realistic earbuds, matte black smartphone",
+  "entity_profile": "upper-floor neighbor in plain polo tee",
+  "losing_branch": null,
+  "last_votes": {
+    "A": 0,
+    "B": 0,
+    "total": 0,
+    "winner": "A"
+  },
+  "media_id": null,
+  "published": {
+    "instagram": [],
+    "facebook": [],
+    "youtube": []
+  },
+  "token_health": null,
+  "updated_at": "2026-12-21T00:00:00+00:00"
 }

@@ -1,44 +1,175 @@
-name: Horror reel
+name: Sudip Ki Raat Reel Automation
+
 on:
   schedule:
-    - cron: "30 3 * * *"   # roz subah 9:00 IST par 1 draft
+    - cron: "30 3 * * *" # Roz subah 9:00 AM IST par 3 drafts
   workflow_dispatch:
     inputs:
-      action: {description: "make ya post", default: make}
-      tag: {description: "draft release tag", default: ""}
-      pick: {description: "draft number", default: "1"}
-      part: {description: "test ke liye part 1-5, 0 = auto", default: "0"}
+      action:
+        description: "Workflow action (make, post, cleanup, check_tokens)"
+        required: false
+        type: choice
+        default: make
+        options:
+          - make
+          - post
+          - cleanup
+          - check_tokens
+      tag:
+        description: "Draft release tag (e.g. draft-12345)"
+        required: false
+        type: string
+        default: ""
+      pick:
+        description: "Draft number (1, 2, or 3)"
+        required: false
+        type: string
+        default: "1"
+      part:
+        description: "Test override part 1-5 (0 = auto)"
+        required: false
+        type: string
+        default: "0"
+      count:
+        description: "Number of drafts to make (1-3)"
+        required: false
+        type: string
+        default: "3"
+      platform:
+        description: "Publish target (instagram, facebook, youtube, all)"
+        required: false
+        type: choice
+        default: instagram
+        options:
+          - instagram
+          - facebook
+          - youtube
+          - all
+      keep_drafts:
+        description: "Number of latest draft releases to keep during cleanup"
+        required: false
+        type: string
+        default: "3"
+      dry_run:
+        description: "Skip publishing/deletion (true/false)"
+        required: false
+        type: choice
+        default: "false"
+        options:
+          - "false"
+          - "true"
+
 permissions:
   contents: write
-concurrency: reel
+
+concurrency:
+  group: sudip-reel-automation
+  cancel-in-progress: false
+
 jobs:
   reel:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      TEXT_MODEL: ${{ vars.TEXT_MODEL || 'gemini-3.8-flash' }}
+      TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
+      TTS_FALLBACK_MODEL: ${{ vars.TTS_FALLBACK_MODEL || 'gemini-3.8-flash-lite-tts' }}
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      FB_PAGE_NAME: ${{ vars.FB_PAGE_NAME || 'Sudip Ki Raat' }}
+      META_APP_ID: ${{ secrets.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'public' }}
       GH_TOKEN: ${{ github.token }}
       ACTION: ${{ inputs.action || 'make' }}
       TAG: ${{ inputs.tag }}
-      PICK: ${{ inputs.pick }}
-      PART: ${{ inputs.part }}
+      PICK: ${{ inputs.pick || '1' }}
+      PART: ${{ inputs.part || '0' }}
+      COUNT: ${{ inputs.count || '3' }}
+      PLATFORM: ${{ inputs.platform || 'instagram' }}
+      KEEP_DRAFTS: ${{ inputs.keep_drafts || '3' }}
+      DRY_RUN: ${{ inputs.dry_run || 'false' }}
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python, FFmpeg and fonts
+        if: env.ACTION == 'make' || env.ACTION == 'post' || env.ACTION == 'check_tokens'
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+          pip install --upgrade pip
           pip install requests pillow
-      - name: 1 video ban rahi hai
+
+      - name: Check API & token health
+        if: env.ACTION == 'check_tokens'
+        run: |
+          python bot.py check-tokens
+          if gh release view "token-health-latest" >/dev/null 2>&1; then
+            gh release upload "token-health-latest" token_status.json --clobber
+          else
+            gh release create "token-health-latest" token_status.json --title "Token Health Status" --notes-file token_status.json
+          fi
+
+      - name: Generate 3 daily drafts
         if: env.ACTION == 'make'
         run: |
-          python bot.py make "$PART"
-          gh release create "draft-${{ github.run_id }}" video*.mp4 drafts.json --title "Drafts" --notes-file drafts.json
-      - name: Instagram par upload
+          python bot.py make "$PART" "$COUNT"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run enabled; skipping draft release upload."
+          else
+            gh release create "draft-${{ github.run_id }}" video*.mp4 thumb*.jpg captions*.json captions*.srt drafts.json token_status.json --title "Sudip Ki Raat Drafts" --notes-file drafts.json
+          fi
+
+      - name: Publish approved draft
         if: env.ACTION == 'post'
         run: |
-          gh release download "$TAG" -p drafts.json
-          python bot.py post "$PICK" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/video$PICK.mp4"
-          git config user.name bot && git config user.email bot@users.noreply.github.com
-          git add -f state.json && git commit -m "state update" && git push
+          if [ -z "$TAG" ]; then
+            echo "Missing release tag" >&2
+            exit 1
+          fi
+          gh release download "$TAG" -p drafts.json -p "video${PICK}.mp4" -p "thumb${PICK}.jpg"
+          VIDEO_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/video${PICK}.mp4"
+          THUMB_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/thumb${PICK}.jpg"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: would publish $VIDEO_URL to $PLATFORM"
+            exit 0
+          fi
+          python bot.py post "$PICK" "$VIDEO_URL" "$PLATFORM" "$THUMB_URL"
+          git config user.name "sudip-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add -f state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(state): update after Part publish ($PLATFORM)"
+            git push origin main
+          fi
+
+      - name: Cleanup old draft releases
+        if: env.ACTION == 'cleanup'
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys
+          keep = max(0, int(os.environ.get("KEEP_DRAFTS", "3") or "3"))
+          dry = os.environ.get("DRY_RUN", "false").lower() == "true"
+          out = subprocess.check_output(
+              ["gh", "release", "list", "--limit", "100", "--json", "tagName,createdAt"],
+              text=True,
+          )
+          releases = [r for r in json.loads(out) if str(r.get("tagName", "")).startswith("draft-")]
+          releases.sort(key=lambda r: r.get("createdAt", ""), reverse=True)
+          to_delete = releases[keep:]
+          print(f"Found {len(releases)} draft releases. Keeping {keep}, deleting {len(to_delete)} (dry_run={dry}).")
+          for rel in to_delete:
+              tag = rel["tagName"]
+              print("Deleting:", tag)
+              if not dry:
+                  subprocess.run(["gh", "release", "delete", tag, "--cleanup-tag", "-y"], check=True)
+          PY

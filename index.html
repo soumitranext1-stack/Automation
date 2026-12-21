@@ -3,135 +3,780 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Horror Reel Maker</title>
+<title>Horror Reel Maker — Sudip Ki Raat</title>
+<meta name="description" content="Review dashboard for Sudip Ki Raat daily 3-draft 2026 Indian urban horror reels, synced Hinglish captions, thumbnails, token health, and multi-platform publishing.">
+<meta property="og:title" content="Horror Reel Maker — Sudip Ki Raat">
+<meta property="og:description" content="Review dashboard for Sudip Ki Raat daily 3-draft 2026 Indian urban horror reels, synced Hinglish captions, thumbnails, token health, and multi-platform publishing.">
 <style>
-body{margin:0;background:#0e0c1e;color:#eee;font:16px system-ui,sans-serif}
-main{max-width:420px;margin:auto;padding:20px}
-button,input,select,a.b{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font:inherit;display:block;text-align:center}
-button,a.b{background:#e5485d;color:#fff;font-weight:600;text-decoration:none}
-button:disabled{opacity:.5}
-input,select{background:#1d1a35;color:#fff}
-progress{width:100%;height:18px}
-video{width:100%;border-radius:12px;background:#000}
-article{margin:24px 0;border-top:1px solid #2c2850;padding-top:12px}
-article h3{margin:0 0 8px}
+:root{
+  --bg:#090b10;
+  --surface:#11151d;
+  --surface-2:#171c27;
+  --border:#252c3b;
+  --text:#eef1f6;
+  --muted:#94a0b8;
+  --accent:#e24a58;
+  --amber:#f0b849;
+  --green:#3ec48f;
+  --blue:#5b9bff;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 64px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:12px}
+.rec-dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px rgba(226,74,88,.7);flex-shrink:0}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.sub{font-size:13px;color:var(--muted);margin:2px 0 0}
+.header-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);font-weight:600;color:var(--text);font-size:12px}
+.tag.act1{border-color:rgba(62,196,143,.45);color:var(--green)}
+.tag.act2{border-color:rgba(240,184,73,.45);color:var(--amber)}
+.tag.act3{border-color:rgba(226,74,88,.55);color:#ff7e88}
+.tag.lock{color:#b7c6df}
+
+#banners{display:grid;gap:10px;margin:16px 0}
+.banner{padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:13px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.banner.warn{border-color:rgba(240,184,73,.5);background:rgba(240,184,73,.09);color:#f9df9d}
+.banner.err{border-color:rgba(226,74,88,.55);background:rgba(226,74,88,.12);color:#ffb3b9}
+.banner.ok{border-color:rgba(62,196,143,.4);background:rgba(62,196,143,.09);color:#a8f0d1}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:16px}
+.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px}
+.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end}
+label.field{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:8px;border:1px solid transparent;font:600 13px/1.2 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,background .15s}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-secondary{background:var(--surface-2);border-color:var(--border);color:var(--text)}
+.btn-ig{background:#c13584;color:#fff}
+.btn-fb{background:#1877f2;color:#fff}
+.btn-yt{background:#cc2222;color:#fff}
+.btn-all{background:var(--green);color:#09150f}
+.btn-danger{background:rgba(226,74,88,.14);border-color:rgba(226,74,88,.45);color:#ff9aa3}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+
+.auth-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.auth-row input{flex:1;min-width:220px}
+.progress-wrap{margin-top:12px}
+progress{width:100%;height:8px;border-radius:6px;overflow:hidden;appearance:none;background:var(--surface-2)}
+progress::-webkit-progress-bar{background:var(--surface-2)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,var(--accent),var(--amber))}
+.status-line{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;margin-top:6px;color:var(--muted)}
+#msg{color:var(--text);font-weight:500}
+
+.token-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.token-card{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);font-size:12px}
+.token-card strong{display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px}
+.dot-ok{color:var(--green)}.dot-warn{color:var(--amber)}.dot-err{color:#ff7e88}.dot-miss{color:var(--muted)}
+
+#drafts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card-head{padding:14px 16px;border-bottom:1px solid var(--border);display:grid;gap:6px}
+.card-title{font-size:16px;font-weight:700;margin:0}
+.card-badges{display:flex;flex-wrap:wrap;gap:6px}
+.media-box{position:relative;background:#050608;aspect-ratio:9/16;max-height:460px;overflow:hidden;display:grid;place-items:center}
+.media-box video{width:100%;height:100%;object-fit:contain;background:#000}
+.live-caption{position:absolute;left:12px;right:12px;bottom:52px;padding:8px 10px;border-radius:8px;background:rgba(8,10,16,.84);color:#fff;font-size:14px;font-weight:700;text-align:center;line-height:1.35;pointer-events:none;border:1px solid rgba(255,255,255,.12)}
+.live-caption span.active-word{background:var(--amber);color:#0e1015;padding:1px 5px;border-radius:4px}
+.media-toggle{display:flex;gap:6px;padding:10px 14px 0}
+.card-body{padding:14px 16px;display:grid;gap:12px;flex:1}
+.thumb-preview{width:100%;height:100%;object-fit:contain;background:#000}
+
+.recap-box{padding:10px 12px;border-radius:8px;border:1px solid rgba(226,74,88,.45);background:rgba(160,18,28,.16);font-size:12px;display:grid;gap:4px}
+.recap-box .smart{color:var(--green);font-weight:600}
+.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab-pill{padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px}
+.ab-pill b{color:var(--amber);margin-right:5px}
+
+.transcript{display:grid;gap:4px;max-height:160px;overflow:auto;padding:8px;border-radius:8px;background:#0c0f15;border:1px solid var(--border)}
+.cue-line{font-size:12px;color:var(--muted);padding:5px 7px;border-radius:6px;cursor:pointer;display:flex;gap:8px;text-align:left;background:transparent;border:0;width:100%;justify-content:flex-start}
+.cue-line:hover,.cue-line.current{background:var(--surface-2);color:var(--text)}
+.cue-line.current{border-left:3px solid var(--amber)}
+.cue-time{font-family:ui-monospace,monospace;font-size:11px;color:var(--amber);flex-shrink:0}
+
+details.prompts{background:#0c0f15;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
+details.prompts summary{cursor:pointer;color:#b7c6df;font-weight:600}
+.prompt-item{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:#cfd6e4;line-height:1.45}
+.pub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dl-row{display:flex;flex-wrap:wrap;gap:6px}
+.dl-row a{font-size:12px;padding:7px 10px}
+
+.archive-list{display:grid;gap:8px}
+.archive-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:13px}
+.archive-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+
+.empty-state{grid-column:1/-1;padding:28px;border-radius:12px;border:1px dashed var(--border);text-align:center;color:var(--muted);background:var(--surface)}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{max-width:440px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;display:grid;gap:14px}
+.modal h3{margin:0;font-size:17px}
+.modal p{margin:0;font-size:14px;color:var(--muted)}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
-<h2>👻 Horror Reel Maker</h2>
-<div id="login">
-<input id="tok" type="password" placeholder="GitHub token yahan paste karo">
-<button id="save">Token save karo</button>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="rec-dot" aria-hidden="true"></span>
+      <div>
+        <h1>Sudip Ki Raat — Horror Reel Studio</h1>
+        <p class="sub">2026 Urban Found-Footage • Daily 3 Drafts @ 9:00 AM IST • Manual Review & Publish</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="tag lock">Protagonist: Sudip</span>
+      <span class="tag" id="repoTag">soumitranext1-stack/Automation</span>
+      <span class="tag" id="releaseTag">No release loaded</span>
+    </div>
+  </header>
+
+  <section id="banners" aria-live="polite"></section>
+
+  <section class="panel">
+    <h2>GitHub Control &amp; Token</h2>
+    <div id="loginBox" class="auth-row">
+      <input id="tok" type="password" autocomplete="off" placeholder="GitHub Personal Access Token (repo + workflow scope)">
+      <button id="saveTok" class="btn-primary">Save Token</button>
+    </div>
+    <div id="authedBar" class="auth-row" hidden>
+      <span class="tag act1">Token connected</span>
+      <button id="refreshBtn" class="btn-secondary">Refresh Drafts</button>
+      <button id="checkTokensBtn" class="btn-secondary">Check Token Health</button>
+      <button id="outBtn" class="btn-danger">Remove Token</button>
+    </div>
+
+    <div class="controls-grid" style="margin-top:14px">
+      <label class="field">Story Part
+        <select id="partSel">
+          <option value="0">Auto (Next Part from state.json)</option>
+          <option value="1">Test: Part 1 (Act 1 — Normal)</option>
+          <option value="2">Test: Part 2 (Act 1 — Normal)</option>
+          <option value="3">Test: Part 3 (Act 2 — Uncanny)</option>
+          <option value="4">Test: Part 4 (Act 2 — Uncanny)</option>
+          <option value="5">Test: Part 5 (Act 3 — Reveal)</option>
+        </select>
+      </label>
+      <label class="field">Draft Count
+        <select id="countSel">
+          <option value="3">3 Drafts (9:00 IST Daily Flow)</option>
+          <option value="1">1 Draft (Quick Test)</option>
+        </select>
+      </label>
+      <label class="field">Cleanup Keep Latest
+        <select id="keepSel">
+          <option value="3">Keep latest 3 releases</option>
+          <option value="2">Keep latest 2 releases</option>
+          <option value="1">Keep latest 1 release</option>
+        </select>
+      </label>
+      <label class="field">Execution Mode
+        <select id="dryRunSel">
+          <option value="false">Live Run</option>
+          <option value="true">Dry Run (no upload/delete)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button id="startBtn" class="btn-primary">Generate Daily Drafts</button>
+      <button id="cleanupBtn" class="btn-secondary">Cleanup Old Drafts</button>
+    </div>
+
+    <div class="progress-wrap">
+      <progress id="bar" max="100" value="0"></progress>
+      <div class="status-line">
+        <span id="msg">Ready</span>
+        <span id="pctLabel">0%</span>
+      </div>
+    </div>
+
+    <div id="tokenStrip" class="token-strip" hidden></div>
+  </section>
+
+  <section id="drafts" aria-label="Daily Draft Review Cards"></section>
+
+  <section class="panel" style="margin-top:24px">
+    <h2>Draft Releases Archive &amp; Cleanup</h2>
+    <div id="archiveList" class="archive-list"></div>
+  </section>
 </div>
-<select id="part"><option value="0">Auto (agla part)</option><option value="1">Test: Part 1</option><option value="2">Test: Part 2</option><option value="3">Test: Part 3</option><option value="4">Test: Part 4</option><option value="5">Test: Part 5</option></select>
-<button id="start">▶ 1 video banao</button>
-<progress id="bar" max="100" value="0"></progress>
-<p id="msg">Taiyaar</p>
-<div id="drafts"></div>
-<button id="out">Token hatao</button>
-</main>
+
+<div id="confirmModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Confirm Action</h3>
+    <p id="modalDesc"></p>
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn-secondary">Cancel</button>
+      <button id="modalConfirm" class="btn-primary">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const REPO = "soumitranext1-stack/Automation";
-const API = "https://api.github.com/repos/" + REPO;
-const $ = id => document.getElementById(id);
-let token = "";
-try { token = localStorage.getItem("tok") || ""; } catch (e) {}
+(() => {
+  const REPO = "soumitranext1-stack/Automation";
+  const API = "https://api.github.com/repos/" + REPO;
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
-const say = (text, pct) => { $("msg").textContent = text; if (pct !== undefined) $("bar").value = pct; };
-const wait = ms => new Promise(r => setTimeout(r, ms));
-const show = () => { $("login").hidden = !!token; $("out").hidden = !token; };
+  let token = "";
+  let modalResolve = null;
+  let allReleases = [];
+  let currentRelease = null;
 
-async function gh(path, opts = {}) {
-  const r = await fetch(API + path, { ...opts, cache: "no-store",
-    headers: { Accept: "application/vnd.github+json", ...(token && { Authorization: "Bearer " + token }) } });
-  if (!r.ok) throw new Error("GitHub error " + r.status + (r.status === 401 || r.status === 403 ? " (token check karo)" : ""));
-  const t = await r.text();
-  return t ? JSON.parse(t) : {};
-}
+  try { token = localStorage.getItem("tok") || ""; } catch (_) {}
 
-const runs = async () => (await gh("/actions/workflows/daily.yml/runs?per_page=5")).workflow_runs;
-
-async function drafts() {
-  const list = (await gh("/releases?per_page=10")).filter(r => r.tag_name.startsWith("draft-"));
-  list.sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const box = $("drafts");
-  box.replaceChildren();
-  if (!list[0]) return;
-  const rel = list[0];
-  for (const d of JSON.parse(rel.body)) {
-    const file = rel.assets.find(x => x.name === `video${d.id}.mp4`);
-    if (!file) continue;
-    const el = (tag, props) => Object.assign(document.createElement(tag), props);
-    const card = el("article", {});
-    const up = el("button", { textContent: "Ye wali upload karo" });
-    up.onclick = () => {
-      if (confirm(`"${d.title}" Instagram par upload karun?`)) start({ action: "post", tag: rel.tag_name, pick: String(d.id) });
-    };
-    card.append(el("h3", { textContent: `${d.id}. ${d.title} (Part ${d.n})` }),
-      el("video", { src: file.browser_download_url, controls: true, playsInline: true, preload: "metadata" }),
-      up, el("a", { className: "b", href: file.browser_download_url, textContent: "⬇ Download" }));
-    box.append(card);
-  }
-}
-
-const busy = on => document.querySelectorAll("#start, #part, #drafts button").forEach(b => b.disabled = on);
-
-async function follow(run) {
-  busy(true);
-  while (run.status !== "completed") {
-    const job = (await gh(`/actions/runs/${run.id}/jobs`)).jobs[0];
-    const steps = job ? job.steps || [] : [];
-    const done = steps.filter(s => s.status === "completed").length;
-    const now = steps.find(s => s.status === "in_progress");
-    const pct = steps.length ? Math.round(done / steps.length * 100) : 3;
-    say(now ? `${pct}% – ${now.name}` : "Line mein hai...", pct);
-    await wait(6000);
-    run = await gh("/actions/runs/" + run.id);
-  }
-  if (run.conclusion === "success") { say("✅ Kaam ho gaya", 100); await drafts(); }
-  else say("❌ Fail hua. GitHub Actions mein error dekho.", 0);
-  busy(false);
-}
-
-function fail(e) { say(e.message); busy(false); }
-
-async function start(inputs) {
-  if (!token) return say("Pehle token save karo");
-  busy(true);
-  try {
-    const old = new Set((await runs()).map(r => r.id));
-    say("Shuru kar raha hoon...", 1);
-    await gh("/actions/workflows/daily.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs }) });
-    for (let i = 0; i < 20; i++) {
-      await wait(3000);
-      const run = (await runs()).find(r => !old.has(r.id));
-      if (run) return await follow(run);
+  function safeUrl(raw) {
+    try {
+      const u = new URL(String(raw || ""));
+      return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "#";
+    } catch (_) {
+      return "#";
     }
-    throw new Error("Run nahi mila, page refresh karo");
-  } catch (e) { fail(e); }
-}
-$("start").onclick = () => start({ action: "make", part: $("part").value });
+  }
 
-$("save").onclick = () => {
-  token = $("tok").value.trim(); $("tok").value = "";
-  try { localStorage.setItem("tok", token); } catch (e) {}
-  show();
-};
-$("out").onclick = () => {
-  token = "";
-  try { localStorage.removeItem("tok"); } catch (e) {}
-  show();
-};
+  function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => {
+      if (v === undefined || v === null) return;
+      if (k === "className") node.className = v;
+      else if (k === "textContent") node.textContent = v;
+      else if (k === "href" || k === "src" || k === "poster") node.setAttribute(k, safeUrl(v));
+      else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+      else node.setAttribute(k, String(v));
+    });
+    for (const c of children) {
+      if (c !== null && c !== undefined && c !== false) node.append(c);
+    }
+    return node;
+  }
 
-show();
-(async () => {
-  try {
-    await drafts();
-    const active = (await runs()).find(r => r.status !== "completed");
-    if (active) await follow(active);
-  } catch (e) { fail(e); }
+  function say(text, pct) {
+    $("msg").textContent = text;
+    if (pct !== undefined) {
+      $("bar").value = pct;
+      $("pctLabel").textContent = `${pct}%`;
+    }
+  }
+
+  function addBanner(kind, title, detail) {
+    const b = el("div", { className: `banner ${kind}` },
+      el("div", {},
+        el("strong", { textContent: title + " " }),
+        el("span", { textContent: detail || "" })
+      )
+    );
+    $("banners").append(b);
+  }
+
+  function clearBanners() {
+    $("banners").replaceChildren();
+  }
+
+  function updateAuthUI() {
+    $("loginBox").hidden = !!token;
+    $("authedBar").hidden = !token;
+  }
+
+  function askConfirm(title, desc, confirmLabel = "Confirm", isDanger = false) {
+    $("modalTitle").textContent = title;
+    $("modalDesc").textContent = desc;
+    $("modalConfirm").textContent = confirmLabel;
+    $("modalConfirm").className = isDanger ? "btn-danger" : "btn-primary";
+    $("confirmModal").hidden = false;
+    return new Promise(resolve => { modalResolve = resolve; });
+  }
+
+  $("modalCancel").onclick = () => {
+    $("confirmModal").hidden = true;
+    if (modalResolve) modalResolve(false);
+    modalResolve = null;
+  };
+  $("modalConfirm").onclick = () => {
+    $("confirmModal").hidden = true;
+    if (modalResolve) modalResolve(true);
+    modalResolve = null;
+  };
+
+  async function gh(path, opts = {}) {
+    const headers = {
+      Accept: "application/vnd.github+json",
+      ...(opts.body ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: "Bearer " + token } : {})
+    };
+    const r = await fetch(API + path, { ...opts, cache: "no-store", headers });
+    if (!r.ok) {
+      let hint = "";
+      if (r.status === 401 || r.status === 403) hint = " (Token check karo ya rate limit hit hua)";
+      else if (r.status === 404) hint = " (Repo private hai ya resource nahi mila)";
+      else if (r.status === 422) hint = " (Workflow input validation error — daily.yml inputs check karo)";
+      const bodyTxt = await r.text().catch(() => "");
+      let detail = "";
+      try { detail = JSON.parse(bodyTxt).message || ""; } catch (_) {}
+      throw new Error(`GitHub ${r.status}${hint}${detail ? ": " + detail : ""}`);
+    }
+    if (r.status === 204) return {};
+    const t = await r.text();
+    return t ? JSON.parse(t) : {};
+  }
+
+  async function fetchAssetJson(asset) {
+    if (!asset || !asset.browser_download_url) return null;
+    try {
+      const r = await fetch(safeUrl(asset.browser_download_url), { cache: "no-store" });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(s / 60);
+    const rem = (s % 60).toFixed(1).padStart(4, "0");
+    return `${m}:${rem}`;
+  }
+
+  function renderTokenHealth(report) {
+    const strip = $("tokenStrip");
+    strip.replaceChildren();
+    if (!report || !report.platforms) {
+      strip.hidden = true;
+      return;
+    }
+    strip.hidden = false;
+    const labels = {
+      instagram: "Instagram Reels",
+      facebook: `Facebook (${report.platforms.facebook?.page_name || "Sudip Ki Raat"})`,
+      youtube: "YouTube Shorts"
+    };
+    ["instagram", "facebook", "youtube"].forEach(key => {
+      const info = report.platforms[key];
+      if (!info) return;
+      const cls = info.status === "ok" ? "dot-ok" : (info.status === "expired" ? "dot-err" : (info.status === "missing" ? "dot-miss" : "dot-warn"));
+      const badge = info.status === "ok" ? "OK" : (info.status === "expired" ? "EXPIRED" : (info.status === "expiring_soon" ? `EXPIRING (${info.days_left}d)` : (info.status === "missing" ? "NOT SET" : "WARN")));
+      strip.append(
+        el("div", { className: "token-card" },
+          el("strong", {},
+            el("span", { textContent: labels[key] }),
+            el("span", { className: cls, textContent: badge })
+          ),
+          el("div", { textContent: info.message || "", style: "color:#94a0b8" })
+        )
+      );
+      if (info.status === "expired") addBanner("err", `${labels[key]} token expired:`, info.message);
+      else if (info.status === "expiring_soon" || info.status === "warning") addBanner("warn", `${labels[key]} warning:`, info.message);
+    });
+  }
+
+  function findActivePhrase(track, t) {
+    if (!track || !Array.isArray(track.cues)) return null;
+    for (const cue of track.cues) {
+      if (t >= cue.start && t <= cue.end) {
+        for (const phrase of (cue.phrases || [])) {
+          if (t >= phrase.start && t <= phrase.end) {
+            const idx = (phrase.words || []).findIndex(w => t >= w.start && t <= w.end);
+            return { cueIndex: cue.index, words: phrase.words || [], activeIdx: idx >= 0 ? idx : 0 };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function renderDraftCard(d, rel) {
+    const vidAsset = rel.assets.find(a => a.name === (d.video_file || `video${d.id}.mp4`));
+    const thumbAsset = rel.assets.find(a => a.name === (d.thumb_file || `thumb${d.id}.jpg`));
+    const capAsset = rel.assets.find(a => a.name === (d.captions_file || `captions${d.id}.json`));
+    const srtAsset = rel.assets.find(a => a.name === `captions${d.id}.srt`);
+
+    const act = Number(d.act || (d.n <= 2 ? 1 : (d.n <= 4 ? 2 : 3)));
+    const actClass = act === 3 ? "act3" : (act === 2 ? "act2" : "act1");
+
+    const vidEl = el("video", {
+      src: vidAsset ? vidAsset.browser_download_url : "",
+      poster: thumbAsset ? thumbAsset.browser_download_url : "",
+      controls: true,
+      playsInline: "",
+      preload: "metadata"
+    });
+    const thumbEl = el("img", {
+      className: "thumb-preview",
+      src: thumbAsset ? thumbAsset.browser_download_url : "",
+      alt: `${d.title} thumbnail`,
+      hidden: true
+    });
+    const liveCap = el("div", { className: "live-caption", hidden: true });
+    const transcriptBox = el("div", { className: "transcript" });
+
+    const btnVidView = el("button", { className: "btn-secondary", textContent: "Video Preview", style: "padding:6px 10px;font-size:12px" });
+    const btnThumbView = el("button", { className: "btn-secondary", textContent: "Thumbnail", style: "padding:6px 10px;font-size:12px" });
+    btnVidView.onclick = () => { vidEl.hidden = false; thumbEl.hidden = true; };
+    btnThumbView.onclick = () => { vidEl.hidden = true; thumbEl.hidden = false; liveCap.hidden = true; };
+
+    let loadedTrack = null;
+    if (capAsset) {
+      fetchAssetJson(capAsset).then(track => {
+        if (!track || !Array.isArray(track.cues)) return;
+        loadedTrack = track;
+        transcriptBox.replaceChildren();
+        track.cues.forEach(cue => {
+          const lineBtn = el("button", {
+            className: "cue-line",
+            "data-idx": String(cue.index),
+            onClick: () => {
+              vidEl.hidden = false;
+              thumbEl.hidden = true;
+              vidEl.currentTime = Math.max(0, cue.start + 0.05);
+              vidEl.play().catch(() => {});
+            }
+          },
+            el("span", { className: "cue-time", textContent: formatSec(cue.start) }),
+            el("span", { textContent: cue.text || "(options card)" })
+          );
+          transcriptBox.append(lineBtn);
+        });
+      });
+    } else if (Array.isArray(d.hl)) {
+      d.hl.forEach((line, idx) => {
+        transcriptBox.append(el("div", { className: "cue-line" },
+          el("span", { className: "cue-time", textContent: `#${idx + 1}` }),
+          el("span", { textContent: line })
+        ));
+      });
+    }
+
+    vidEl.addEventListener("timeupdate", () => {
+      if (!loadedTrack) return;
+      const snap = findActivePhrase(loadedTrack, vidEl.currentTime);
+      if (!snap || !snap.words.length) {
+        liveCap.hidden = true;
+        return;
+      }
+      liveCap.hidden = false;
+      liveCap.replaceChildren();
+      snap.words.forEach((w, idx) => {
+        const sp = el("span", {
+          textContent: w.word,
+          className: idx === snap.activeIdx ? "active-word" : ""
+        });
+        liveCap.append(sp);
+        if (idx < snap.words.length - 1) liveCap.append(" ");
+      });
+      transcriptBox.querySelectorAll(".cue-line").forEach(btn => {
+        btn.classList.toggle("current", btn.getAttribute("data-idx") === String(snap.cueIndex));
+      });
+    });
+
+    const recapEl = d.recap ? el("div", { className: "recap-box" },
+      el("strong", { textContent: `Red Consequence (If ${d.recap.other} was picked):` }),
+      el("div", { textContent: d.recap.fate_h || d.recap.fate || "" }),
+      el("div", { className: "smart", textContent: d.recap.smart_note_h || `Option ${d.recap.choice} was the smarter choice.` })
+    ) : null;
+
+    const abEl = el("div", { className: "ab-grid" },
+      el("div", { className: "ab-pill" }, el("b", { textContent: "A" }), el("span", { textContent: d.a_h || d.a || "" })),
+      el("div", { className: "ab-pill" }, el("b", { textContent: "B" }), el("span", { textContent: d.b_h || d.b || "" }))
+    );
+
+    const promptDetails = el("details", { className: "prompts" },
+      el("summary", { textContent: `AI Video Prompts (${(d.video_prompts || []).length} shots) & Caption` }),
+      el("div", { className: "btn-row", style: "margin-top:8px" },
+        el("button", {
+          className: "btn-secondary",
+          style: "padding:5px 9px;font-size:11px",
+          textContent: "Copy All Prompts",
+          onClick: async () => {
+            const txt = (d.video_prompts || []).map(p => `Shot ${p.shot} [${p.scene}]: ${p.prompt}`).join("\n\n");
+            try { await navigator.clipboard.writeText(txt); say(`Draft ${d.id} prompts copied`); } catch (_) {}
+          }
+        }),
+        el("button", {
+          className: "btn-secondary",
+          style: "padding:5px 9px;font-size:11px",
+          textContent: "Copy Post Caption",
+          onClick: async () => {
+            try { await navigator.clipboard.writeText(d.post_caption || ""); say(`Draft ${d.id} caption copied`); } catch (_) {}
+          }
+        })
+      ),
+      ...(d.video_prompts || []).map(p =>
+        el("div", { className: "prompt-item" },
+          el("strong", { textContent: `Shot ${p.shot} • ${p.scene} (${p.who}): ` }),
+          el("span", { textContent: p.prompt })
+        )
+      )
+    );
+
+    async function confirmPublish(platform, label) {
+      const dry = $("dryRunSel").value === "true";
+      const ok = await askConfirm(
+        `Publish Draft ${d.id} to ${label}?`,
+        `"${d.title}" (Part ${d.n}) will be dispatched to ${label}${dry ? " [DRY RUN]" : ""}.`,
+        dry ? "Run Dry Test" : `Publish to ${label}`
+      );
+      if (!ok) return;
+      await startWorkflow({
+        action: "post",
+        tag: rel.tag_name,
+        pick: String(d.id),
+        platform,
+        dry_run: dry ? "true" : "false"
+      });
+    }
+
+    const pubGrid = el("div", { className: "pub-grid" },
+      el("button", { className: "btn-ig", textContent: "Instagram Reels", onClick: () => confirmPublish("instagram", "Instagram Reels") }),
+      el("button", { className: "btn-fb", textContent: "FB: Sudip Ki Raat", onClick: () => confirmPublish("facebook", "Facebook Page (Sudip Ki Raat)") }),
+      el("button", { className: "btn-yt", textContent: "YouTube Shorts", onClick: () => confirmPublish("youtube", "YouTube Shorts") }),
+      el("button", { className: "btn-all", textContent: "Publish All", onClick: () => confirmPublish("all", "All Platforms") })
+    );
+
+    const dlRow = el("div", { className: "dl-row" },
+      vidAsset && el("a", { className: "btn btn-secondary", href: vidAsset.browser_download_url, textContent: "MP4" }),
+      thumbAsset && el("a", { className: "btn btn-secondary", href: thumbAsset.browser_download_url, textContent: "Thumbnail" }),
+      capAsset && el("a", { className: "btn btn-secondary", href: capAsset.browser_download_url, textContent: "Captions JSON" }),
+      srtAsset && el("a", { className: "btn btn-secondary", href: srtAsset.browser_download_url, textContent: "SRT" })
+    );
+
+    return el("article", { className: "card" },
+      el("div", { className: "card-head" },
+        el("h3", { className: "card-title", textContent: `${d.id}. ${d.title} (Part ${d.n})` }),
+        el("div", { className: "card-badges" },
+          el("span", { className: `tag ${actClass}`, textContent: d.act_label || `Act ${act}` }),
+          d.arc_name && el("span", { className: "tag", textContent: d.arc_name }),
+          el("span", { className: "tag lock", textContent: d.protagonist || "Sudip" })
+        ),
+        d.hook_h && el("div", { style: "font-size:12px;color:#cfd6e4", textContent: `Hook: "${d.hook_h}"` })
+      ),
+      el("div", { className: "media-toggle" }, btnVidView, ...(thumbAsset ? [btnThumbView] : [])),
+      el("div", { className: "media-box", style: "margin-top:8px" }, vidEl, thumbEl, liveCap),
+      el("div", { className: "card-body" },
+        recapEl,
+        abEl,
+        transcriptBox,
+        promptDetails,
+        pubGrid,
+        dlRow
+      )
+    );
+  }
+
+  function renderArchive(releases) {
+    const box = $("archiveList");
+    box.replaceChildren();
+    if (!releases.length) {
+      box.append(el("div", { className: "archive-meta", textContent: "No draft releases found yet." }));
+      return;
+    }
+    releases.forEach((rel, idx) => {
+      const mp4Count = (rel.assets || []).filter(a => a.name.endsWith(".mp4")).length;
+      const dtStr = new Date(rel.created_at).toLocaleString();
+      const loadBtn = el("button", {
+        className: "btn-secondary",
+        style: "padding:6px 10px;font-size:12px",
+        textContent: currentRelease && currentRelease.tag_name === rel.tag_name ? "Loaded" : "Review",
+        onClick: () => displayRelease(rel)
+      });
+      const delBtn = el("button", {
+        className: "btn-danger",
+        style: "padding:6px 10px;font-size:12px",
+        textContent: "Delete",
+        onClick: async () => {
+          const ok = await askConfirm("Delete draft release?", `Release "${rel.tag_name}" will be permanently removed from GitHub.`, "Delete", true);
+          if (!ok) return;
+          try {
+            await gh(`/releases/${rel.id}`, { method: "DELETE" });
+            say(`Deleted ${rel.tag_name}`);
+            await loadDrafts();
+          } catch (e) {
+            say(e.message);
+          }
+        }
+      });
+      box.append(
+        el("div", { className: "archive-item" },
+          el("div", {},
+            el("strong", { textContent: rel.tag_name + (idx === 0 ? " (Latest)" : "") }),
+            el("div", { className: "archive-meta" },
+              el("span", { textContent: dtStr }),
+              el("span", { textContent: `${mp4Count} video(s)` })
+            )
+          ),
+          el("div", { className: "btn-row", style: "margin-top:0" }, loadBtn, ...(token ? [delBtn] : []))
+        )
+      );
+    });
+  }
+
+  function displayRelease(rel) {
+    currentRelease = rel;
+    $("releaseTag").textContent = rel.tag_name;
+    const box = $("drafts");
+    box.replaceChildren();
+    clearBanners();
+
+    let parsed = null;
+    try { parsed = JSON.parse(rel.body || "null"); } catch (_) {}
+    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.drafts) ? parsed.drafts : []);
+    if (parsed && parsed.token_health) renderTokenHealth(parsed.token_health);
+
+    if (!list.length) {
+      box.append(el("div", { className: "empty-state", textContent: "No draft metadata found in this release." }));
+      return;
+    }
+    list.forEach(d => box.append(renderDraftCard(d, rel)));
+    renderArchive(allReleases);
+  }
+
+  const setBusy = on => document.querySelectorAll("#startBtn,#cleanupBtn,#checkTokensBtn,#refreshBtn,#partSel,#countSel,#keepSel,#dryRunSel,#drafts button").forEach(b => { b.disabled = on; });
+
+  async function runs() {
+    const res = await gh("/actions/workflows/daily.yml/runs?per_page=8");
+    return res.workflow_runs || [];
+  }
+
+  async function follow(run) {
+    setBusy(true);
+    while (run.status !== "completed") {
+      const jobsRes = await gh(`/actions/runs/${run.id}/jobs`);
+      const job = (jobsRes.jobs || [])[0];
+      const steps = job ? (job.steps || []) : [];
+      const done = steps.filter(s => s.status === "completed").length;
+      const now = steps.find(s => s.status === "in_progress");
+      const pct = steps.length ? Math.round((done / steps.length) * 100) : 4;
+      say(now ? `${now.name}` : "Queued on GitHub Actions...", pct);
+      await wait(6000);
+      run = await gh("/actions/runs/" + run.id);
+    }
+    if (run.conclusion === "success") {
+      say("Completed successfully", 100);
+      await loadDrafts();
+    } else {
+      say("Workflow failed — check GitHub Actions logs", 0);
+      addBanner("err", "Run failed:", `Conclusion: ${run.conclusion || "error"}. Open Actions tab on GitHub for full step output.`);
+    }
+    setBusy(false);
+  }
+
+  // Strictly matches daily.yml declared inputs (strings only) to prevent HTTP 422
+  function sanitizeDispatchInputs(raw) {
+    const allowed = ["action", "tag", "pick", "part", "count", "platform", "keep_drafts", "dry_run"];
+    const out = {};
+    for (const k of allowed) {
+      if (raw[k] !== undefined && raw[k] !== null) out[k] = String(raw[k]);
+    }
+    if (!["make", "post", "cleanup", "check_tokens"].includes(out.action)) out.action = "make";
+    if (out.platform && !["instagram", "facebook", "youtube", "all"].includes(out.platform)) out.platform = "instagram";
+    if (out.dry_run && !["true", "false"].includes(out.dry_run)) out.dry_run = "false";
+    return out;
+  }
+
+  async function startWorkflow(rawInputs) {
+    if (!token) {
+      addBanner("warn", "GitHub token required:", "Save a Personal Access Token with repo + workflow permissions to run Actions.");
+      say("Token missing");
+      return;
+    }
+    const inputs = sanitizeDispatchInputs(rawInputs);
+    setBusy(true);
+    try {
+      const old = new Set((await runs()).map(r => r.id));
+      say(`Dispatching "${inputs.action}"...`, 2);
+      await gh("/actions/workflows/daily.yml/dispatches", {
+        method: "POST",
+        body: JSON.stringify({ ref: "main", inputs })
+      });
+      for (let i = 0; i < 20; i++) {
+        await wait(3000);
+        const found = (await runs()).find(r => !old.has(r.id));
+        if (found) return await follow(found);
+      }
+      throw new Error("Run did not appear in time — refresh page.");
+    } catch (e) {
+      say(e.message, 0);
+      addBanner("err", "Dispatch error:", e.message);
+      setBusy(false);
+    }
+  }
+
+  async function loadDrafts() {
+    clearBanners();
+    try {
+      const releases = await gh("/releases?per_page=20");
+      const tokenRel = releases.find(r => r.tag_name === "token-health-latest");
+      if (tokenRel) {
+        const asset = (tokenRel.assets || []).find(a => a.name === "token_status.json");
+        const report = await fetchAssetJson(asset);
+        if (report) renderTokenHealth(report);
+      }
+      allReleases = releases.filter(r => r.tag_name.startsWith("draft-"));
+      allReleases.sort((a, b) => b.created_at.localeCompare(a.created_at));
+      renderArchive(allReleases);
+      if (allReleases[0]) {
+        displayRelease(allReleases[0]);
+      } else {
+        $("drafts").replaceChildren(
+          el("div", { className: "empty-state", textContent: "No draft releases loaded yet. Click 'Generate Daily Drafts' to create today's 3 drafts." })
+        );
+      }
+    } catch (e) {
+      say(e.message);
+      $("drafts").replaceChildren(
+        el("div", { className: "empty-state", textContent: `Could not load drafts from GitHub (${e.message}). Connect a GitHub token above if the repository is private.` })
+      );
+    }
+  }
+
+  $("saveTok").onclick = () => {
+    token = $("tok").value.trim();
+    $("tok").value = "";
+    try { localStorage.setItem("tok", token); } catch (_) {}
+    updateAuthUI();
+    loadDrafts();
+  };
+  $("outBtn").onclick = () => {
+    token = "";
+    try { localStorage.removeItem("tok"); } catch (_) {}
+    updateAuthUI();
+    say("Token removed");
+  };
+  $("refreshBtn").onclick = loadDrafts;
+  $("startBtn").onclick = () => startWorkflow({
+    action: "make",
+    part: $("partSel").value,
+    count: $("countSel").value,
+    dry_run: $("dryRunSel").value
+  });
+  $("checkTokensBtn").onclick = () => startWorkflow({ action: "check_tokens" });
+  $("cleanupBtn").onclick = async () => {
+    const keep = $("keepSel").value;
+    const dry = $("dryRunSel").value === "true";
+    const ok = await askConfirm(
+      "Cleanup Old Draft Releases?",
+      `Older draft-* releases beyond the newest ${keep} will be ${dry ? "simulated (dry run)" : "permanently deleted"}.`,
+      dry ? "Simulate Cleanup" : "Cleanup Now",
+      !dry
+    );
+    if (!ok) return;
+    await startWorkflow({ action: "cleanup", keep_drafts: keep, dry_run: dry ? "true" : "false" });
+  };
+
+  updateAuthUI();
+  (async () => {
+    await loadDrafts();
+    try {
+      const active = (await runs()).find(r => r.status !== "completed");
+      if (active) await follow(active);
+    } catch (_) {}
+  })();
 })();
 </script>
 </body>

@@ -1,0 +1,6 @@
+{
+  "name": "Horror Reel Maker",
+  "description": "Control panel for generating and publishing daily Hindi horror story reels via GitHub Actions.",
+  "requestFramePermissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
