@@ -1,12 +1,13 @@
 name: Horror reel
 on:
   schedule:
-    - cron: "30 3 * * *"   # roz subah 9:00 IST par 3 draft
+    - cron: "30 3 * * *"   # roz subah 9:00 IST par 1 draft
   workflow_dispatch:
     inputs:
       action: {description: "make ya post", default: make}
       tag: {description: "draft release tag", default: ""}
-      pick: {description: "1, 2 ya 3", default: "1"}
+      pick: {description: "draft number", default: "1"}
+      part: {description: "test ke liye part 1-5, 0 = auto", default: "0"}
 permissions:
   contents: write
 concurrency: reel
@@ -22,16 +23,17 @@ jobs:
       ACTION: ${{ inputs.action || 'make' }}
       TAG: ${{ inputs.tag }}
       PICK: ${{ inputs.pick }}
+      PART: ${{ inputs.part }}
     steps:
       - uses: actions/checkout@v4
       - name: Setup
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
           pip install requests pillow
-      - name: 3 videos ban rahi hain
+      - name: 1 video ban rahi hai
         if: env.ACTION == 'make'
         run: |
-          python bot.py make
+          python bot.py make "$PART"
           gh release create "draft-${{ github.run_id }}" video*.mp4 drafts.json --title "Drafts" --notes-file drafts.json
       - name: Instagram par upload
         if: env.ACTION == 'post'
