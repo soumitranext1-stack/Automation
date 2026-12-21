@@ -371,27 +371,37 @@ def _probe_duration(path: str) -> float:
     )
 
 
-def speak(text: str, out: str) -> None:
-    """Synthesize ONLY Sudip's short spoken dialogue line (natural Indian male voice)."""
+def speak(text: str, out: str, role: str = "sudip") -> None:
+    """Synthesize one spoken line with a voice picked by role (sudip, narrator, stranger)."""
+    voice_name, style = {
+        "sudip": (
+            "Charon",
+            "Sudip, early-20s Indian male speaking softly to himself late at night inside a quiet flat, "
+            "natural conversational Hindi, restrained tension, NOT a dramatic documentary narrator",
+        ),
+        "narrator": (
+            "Algenib",
+            "Low, calm Hindi horror storyteller, slow pace, clear diction, quiet suspense, no shouting",
+        ),
+        "stranger": (
+            "Iapetus",
+            "Ordinary Indian man talking politely from outside a closed door, casual Hindi, slightly too calm",
+        ),
+    }[role]
     body = {
         "contents": [
             {
                 "parts": [
                     {
                         "text": text,
-                        "speech_metadata": {
-                            "style": (
-                                "Sudip, early-20s Indian male speaking softly to himself late at night inside a quiet flat, "
-                                "natural conversational Hindi, restrained tension, NOT a dramatic documentary narrator"
-                            )
-                        },
+                        "speech_metadata": {"style": style},
                     }
                 ]
             }
         ],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Charon"}}},
+            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}},
         },
     }
 
@@ -750,7 +760,10 @@ def sudip(scared: bool, blink: bool, mouth: int, variant: int = 0, earbuds_on: b
     fd = ImageDraw.Draw(face_layer)
     fd.rectangle(p(0, 0, 460, 400), fill=skin)
     # Soft natural stubble shade strictly clipped to lower jaw inside face mask
-    fd.ellipse(p(126, 216, 334, 360), fill=(76, 54, 42, 46))
+    stubble = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(stubble).ellipse(p(126, 216, 334, 360), fill=(76, 54, 42, 46))
+    face_layer.alpha_composite(stubble)  # blend, keeps the face fully opaque
+    fd = ImageDraw.Draw(face_layer)
     # Eyes (natural proportions)
     for side in (-1, 1):
         ex, ey = 230 + side * 52, 202
@@ -1021,7 +1034,8 @@ def _build_timeline_audio(shots: list[dict], out_wav: str) -> list[float]:
 
     filter_parts.append(f"{''.join(sfx_labels)}amix=inputs={len(sfx_labels)}:duration=longest:normalize=0[sfx_raw];")
     if vox_labels:
-        filter_parts.append(f"{''.join(vox_labels)}amix=inputs={len(vox_labels)}:duration=longest:normalize=0,asplit=2[vox_m][vox_sc];")
+        filter_parts.append(f"{''.join(vox_labels)}amix=inputs={len(vox_labels)}:duration=longest:normalize=0,asplit=2[vox_m][vox_raw];")
+        filter_parts.append(f"[vox_raw]apad=whole_dur={total:.2f}[vox_sc];")  # keep SFX alive after last line
         filter_parts.append("[sfx_raw][vox_sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=240[sfx_d];")
         filter_parts.append("[vox_m][sfx_d]amix=inputs=2:duration=longest:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
     else:
@@ -1108,7 +1122,7 @@ def render(shots: list[dict], voice: str, out: str, caption_cues: list[dict] | N
                     sp = ImageOps.colorize(sp.convert("L"), black=(4, 4, 8), white=(18, 18, 24)).convert("RGBA")
                     sp.putalpha(132)
                 else:
-                    revealed = bool(act == 3 and (shot.get("phase") == "sting" or prog > 0.35))
+                    revealed = bool(shot.get("phase") == "sting" or (act == 3 and prog > 0.35))
                     sp = entity_sprite(shot.get("role", "neighbor"), act=act, revealed=revealed).copy()
 
                 if size:
@@ -1180,6 +1194,19 @@ def timings(wav: str, weights: list[int]) -> list[float]:
     return [dur * w / total_w for w in weights]
 
 
+def narration_for(beat: dict[str, Any]) -> tuple[str, str]:
+    """Return (text, role) for a silent beat. Empty text means no voice."""
+    if beat.get("speaking") or beat.get("phase") == "decision":
+        return "", "narrator"
+    caption = str(beat.get("caption_h") or "")
+    role = "narrator"
+    quoted = re.match(r"^(?:[\w ]*(?:Polite|Calm|Soft|Normal|Casual|politely)[\w ]*|Sheeshe pe knock):\s*(.+)$", caption)
+    if quoted:
+        caption, role = quoted.group(1), "stranger"
+    caption = re.sub(r"^(REVEAL|Earbuds nikale):\s*", "", caption)
+    return str(beat.get("narration") or caption).strip(), role
+
+
 def video(
     n: int,
     s: dict[str, Any],
@@ -1232,6 +1259,24 @@ def video(
             beat["voice_dur"] = vd
             beat["dur"] = max(float(beat.get("dur", 4.5)), vd + 0.75)
             temp_clips.append(clip_path)
+            continue
+
+        text, role_name = narration_for(beat)
+        if not text or os.environ.get("NARRATOR", "1") == "0":
+            continue
+        clip_path = f"vox_{variant + 1}_{bi}.wav"
+        try:
+            speak(text, clip_path, role=role_name)
+        except RuntimeError as exc:
+            print(f"Narrator skipped for beat {bi + 1}: {exc}")
+            continue
+        vd = _probe_duration(clip_path)
+        offset = 1.2 if beat.get("sfx") in ("knock", "doorbell", "sting") else 0.3
+        beat["voice_clip"] = clip_path
+        beat["voice_dur"] = vd
+        beat["voice_offset"] = offset
+        beat["dur"] = max(float(beat.get("dur", 4.5)), vd + offset + 0.5)
+        temp_clips.append(clip_path)
 
     raw_beats = apply_earbud_state_machine(raw_beats)
     raw_beats = clamp_beat_durations(raw_beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
@@ -1245,8 +1290,9 @@ def video(
     for i, beat in enumerate(raw_beats):
         is_options = beat.get("phase") == "decision"
         dur = float(beat["dur"])
-        cap_start = cursor + float(beat.get("voice_offset", 0.25)) if beat.get("speaking") else cursor + 0.15
-        cap_end = (cap_start + float(beat["voice_dur"])) if (beat.get("speaking") and beat.get("voice_dur", 0) > 0) else cursor + dur - 0.15
+        has_voice = float(beat.get("voice_dur", 0.0)) > 0
+        cap_start = cursor + float(beat.get("voice_offset", 0.25)) if has_voice else cursor + 0.15
+        cap_end = (cap_start + float(beat["voice_dur"])) if has_voice else cursor + dur - 0.15
         caption_segments.append(
             {
                 "start": cursor,
@@ -1365,12 +1411,9 @@ def story_from_bank(
     act_lock = ENTITY_ACT_LOCKS[act]
     manifest = load_manifest()
     role = normalize_entity_role(bank_story.get("villain_role") or state.get("villain") or "neighbor")
-    other = "B" if choice == "A" else "A"
-    recap = n > 1 and bool(state.get("a") and state.get("b"))
 
     opt_a = bank_story.get("option_a") or {"d": state.get("a", "रुक जाओ"), "h": state.get("a_h", "Ruk jao")}
     opt_b = bank_story.get("option_b") or {"d": state.get("b", "भाग जाओ"), "h": state.get("b_h", "Bhaag jao")}
-    other_opt = opt_b if other == "B" else opt_a
 
     arc = {
         "id": bank_story["id"],
@@ -1383,13 +1426,16 @@ def story_from_bank(
     asset_resolutions: list[dict[str, Any]] = []
     story_tags = list(bank_story.get("location_tags") or [])
     for b in bank_story.get("beats", []):
-        res = resolve_background(
-            b.get("scene", "corridor"),
-            manifest=manifest,
-            tags=story_tags,
-            state=state,
-            story_id=bank_story["id"],
-        )
+        if b.get("scene") == "phone":
+            res = {"id": "phone", "procedural_key": "phone", "path": "", "tier": "exact"}
+        else:
+            res = resolve_background(
+                b.get("scene", "corridor"),
+                manifest=manifest,
+                tags=story_tags,
+                state=state,
+                story_id=bank_story["id"],
+            )
         asset_resolutions.append(res)
         speaking = bool(b.get("speaking", False)) and bool(str(b.get("dialogue") or "").strip())
         scene_key = res["procedural_key"]
@@ -1405,27 +1451,16 @@ def story_from_bank(
                 "asset_path": res["path"],
                 "asset_tier": res["tier"],
                 "who": normalize_who(b.get("who")),
+                "narration": str(b.get("narration") or "").strip(),
                 "sfx": normalize_sfx(b.get("sfx"), "room_tone"),
                 "earbuds": str(b.get("earbuds") or "on"),
-                "ph": sanitize_hinglish(b.get("caption_h"), "")[:56] if scene_key in ("phone", "cctv") else "",
+                "ph": sanitize_hinglish(b.get("caption_h"), "")[:90] if scene_key in ("phone", "cctv") else "",
                 "voice_dur": 0.0,
             }
         )
 
     beats = apply_earbud_state_machine(beats)
     beats = clamp_beat_durations(beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
-
-    recap_obj = None
-    if recap:
-        recap_obj = {
-            "other": other,
-            "choice": choice,
-            "other_label_h": state.get(f"{other.lower()}_h") or other_opt.get("h", other),
-            "choice_label_h": state.get(f"{choice.lower()}_h") or (opt_a.get("h") if choice == "A" else opt_b.get("h")),
-            "fate": other_opt.get("losing_fate_d") or "अंधेरे में रास्ता बंद हो गया और कहानी वहीं खत्म हुई।",
-            "fate_h": other_opt.get("losing_fate_h") or "Andhere mein rasta band ho gaya aur kahani wahin khatam hui.",
-            "smart_note_h": f"Option {choice} jeeta — smarter choice!",
-        }
 
     return {
         "story_id": bank_story["id"],
@@ -1436,7 +1471,7 @@ def story_from_bank(
         "b": opt_b["d"],
         "a_h": opt_a["h"],
         "b_h": opt_b["h"],
-        "recap": recap_obj,
+        "recap": None,  # each bank story is standalone
         "villain": role,
         "entity_role": role,
         "entity_profile": ENTITY_ROLE_LABELS[role],
