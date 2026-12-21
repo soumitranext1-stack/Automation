@@ -1,9 +1,8 @@
 """Word-by-word and phrase-synced Hinglish caption generator.
 
-Produces:
-- Structured JSON cues (for live synced highlight overlay in index.html & render metadata)
-- SRT / ASS subtitle exports for downstream editors & platform uploads
-- Validation helpers to keep screen captions strictly in clean Roman Hinglish
+Supports both:
+- Silent reaction / SFX beats (tight tension captions, Sudip mouth closed)
+- Spoken Sudip dialogue beats (lip-synced to exact dialogue audio clip window)
 """
 
 from __future__ import annotations
@@ -21,24 +20,22 @@ def has_devanagari(text: str) -> bool:
 
 def sanitize_hinglish(text: str, fallback: str = "") -> str:
     cleaned = re.sub(r"\s+", " ", (text or "").strip())
-    if not cleaned:
-        return fallback
-    return cleaned
+    return cleaned if cleaned else fallback
 
 
 def split_word_timings(text: str, start: float, end: float) -> list[dict]:
-    """Allocate realistic per-word timestamps weighted by word length & punctuation pauses."""
+    """Allocate realistic per-word timestamps weighted by length & punctuation pauses."""
     words = [w for w in (text or "").strip().split() if w]
     if not words:
         return []
-    duration = max(0.25, end - start)
+    duration = max(0.3, end - start)
     weights = []
     for w in words:
         base = max(2, len(re.sub(r"[^\w]", "", w)))
         if w.endswith((".", "?", "!", "…")):
-            base += 3.5
+            base += 3.2
         elif w.endswith((",", "—", ";", ":")):
-            base += 1.6
+            base += 1.5
         weights.append(float(base))
     total_w = sum(weights) or 1.0
     cursor = start
@@ -50,7 +47,7 @@ def split_word_timings(text: str, start: float, end: float) -> list[dict]:
             {
                 "word": w,
                 "start": round(cursor, 3),
-                "end": round(max(cursor + 0.05, word_end), 3),
+                "end": round(max(cursor + 0.06, word_end), 3),
             }
         )
         cursor = word_end
@@ -58,7 +55,6 @@ def split_word_timings(text: str, start: float, end: float) -> list[dict]:
 
 
 def group_phrases(words: list[dict], max_words: int = 4) -> list[dict]:
-    """Chunk words into punchy short-form Reels/Shorts caption phrases."""
     if not words:
         return []
     phrases = []
@@ -81,18 +77,20 @@ def build_caption_track(
     part_num: int,
     options: tuple[str, str] | None = None,
 ) -> dict:
-    """Build full phrase + word-by-word caption track from timed shot segments.
-
-    Each item in `segments` expects keys:
-    `start`, `end`, `screen_text`, `scene`, `is_recap`, `is_options`.
-    """
+    """Build phrase + word-by-word caption track for silent & Sudip dialogue beats."""
     cues = []
     cursor = 0.0
     for idx, seg in enumerate(segments):
         start = float(seg.get("start", cursor))
-        end = float(seg.get("end", start + float(seg.get("dur", 2.0))))
+        end = float(seg.get("end", start + float(seg.get("dur", 3.5))))
         text = sanitize_hinglish(seg.get("screen_text", ""))
-        words = split_word_timings(text, start, end)
+        speaking = bool(seg.get("speaking", False))
+        # Spoken dialogue aligns tight to voice clip window inside beat; silent beats span the beat smoothly
+        cap_start = float(seg.get("cap_start", start + 0.12))
+        cap_end = float(seg.get("cap_end", end - 0.12))
+        if cap_end <= cap_start:
+            cap_start, cap_end = start, end
+        words = split_word_timings(text, cap_start, cap_end)
         phrases = group_phrases(words, max_words=4)
         cues.append(
             {
@@ -100,6 +98,10 @@ def build_caption_track(
                 "start": round(start, 3),
                 "end": round(end, 3),
                 "text": text,
+                "phase": seg.get("phase", "scene"),
+                "sfx": seg.get("sfx", "room_tone"),
+                "speaking": speaking,
+                "earbuds": seg.get("earbuds", "on"),
                 "scene": seg.get("scene", "corridor"),
                 "is_recap": bool(seg.get("is_recap", False)),
                 "is_options": bool(seg.get("is_options", False)),
@@ -110,7 +112,7 @@ def build_caption_track(
         cursor = end
 
     return {
-        "version": 1,
+        "version": 2,
         "title": title,
         "part": part_num,
         "language": "hi-Latn",
@@ -142,22 +144,6 @@ def export_srt(track: dict) -> str:
             lines.append("")
             n += 1
     return "\n".join(lines)
-
-
-def active_word_snapshot(track: dict, t: float) -> tuple[str, int, list[str]]:
-    """Return `(phrase_text, active_word_index, phrase_words)` for video timestamp `t`."""
-    for cue in track.get("cues", []):
-        if cue["start"] <= t <= cue["end"]:
-            for phrase in cue.get("phrases", []):
-                if phrase["start"] <= t <= phrase["end"]:
-                    words = [w["word"] for w in phrase["words"]]
-                    active_idx = 0
-                    for wi, w in enumerate(phrase["words"]):
-                        if w["start"] <= t <= w["end"]:
-                            active_idx = wi
-                            break
-                    return phrase["text"], active_idx, words
-    return "", -1, []
 
 
 def save_caption_bundle(track: dict, json_path: str, srt_path: str | None = None) -> None:

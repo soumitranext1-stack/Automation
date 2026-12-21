@@ -16,7 +16,7 @@ on:
           - cleanup
           - check_tokens
       tag:
-        description: "Draft release tag (e.g. draft-12345)"
+        description: "Draft release tag (or keep-tag during cleanup)"
         required: false
         type: string
         default: ""
@@ -46,7 +46,7 @@ on:
           - youtube
           - all
       keep_drafts:
-        description: "Number of latest draft releases to keep during cleanup"
+        description: "Latest draft releases to keep (0 = delete ALL old drafts)"
         required: false
         type: string
         default: "3"
@@ -152,12 +152,14 @@ jobs:
             git push origin main
           fi
 
-      - name: Cleanup old draft releases
+      - name: Cleanup old or all draft releases
         if: env.ACTION == 'cleanup'
         run: |
           python - <<'PY'
-          import json, os, subprocess, sys
-          keep = max(0, int(os.environ.get("KEEP_DRAFTS", "3") or "3"))
+          import json, os, subprocess
+          keep_raw = os.environ.get("KEEP_DRAFTS", "3").strip()
+          keep = max(0, int(keep_raw) if keep_raw.isdigit() else 3)
+          protect_tag = os.environ.get("TAG", "").strip()
           dry = os.environ.get("DRY_RUN", "false").lower() == "true"
           out = subprocess.check_output(
               ["gh", "release", "list", "--limit", "100", "--json", "tagName,createdAt"],
@@ -165,8 +167,8 @@ jobs:
           )
           releases = [r for r in json.loads(out) if str(r.get("tagName", "")).startswith("draft-")]
           releases.sort(key=lambda r: r.get("createdAt", ""), reverse=True)
-          to_delete = releases[keep:]
-          print(f"Found {len(releases)} draft releases. Keeping {keep}, deleting {len(to_delete)} (dry_run={dry}).")
+          to_delete = [r for r in releases[keep:] if r.get("tagName") != protect_tag]
+          print(f"Found {len(releases)} draft releases. Keeping {keep} (protect='{protect_tag}'), deleting {len(to_delete)} (dry_run={dry}).")
           for rel in to_delete:
               tag = rel["tagName"]
               print("Deleting:", tag)
