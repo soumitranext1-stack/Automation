@@ -37,7 +37,7 @@ JSON do: title (max 4 shabd), lines (6 chhote vaakya), a, b (max 4 shabd; part 5
     return n, json.loads(p["text"])
 
 def speak(text, out):
-    d = gemini(TTS_MODEL, {"contents": [{"parts": [{"text": "Dheemi, darawni awaaz mein padho: " + text}]}],
+    d = gemini(TTS_MODEL, {"contents": [{"parts": [{"text": text, "speech_metadata": {"style": "slow, eerie, whispered horror storytelling"}}]}],
         "generationConfig": {"responseModalities": ["AUDIO"],
         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Charon"}}}}})["inlineData"]
     open("raw.bin", "wb").write(base64.b64decode(d["data"]))
