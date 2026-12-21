@@ -29,6 +29,12 @@ from typing import Any
 import requests
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
+from asset_resolver import (
+    load_manifest,
+    load_story_bank,
+    resolve_background,
+    select_story_from_bank,
+)
 from captions import build_caption_track, has_devanagari, sanitize_hinglish, save_caption_bundle
 from character_config import (
     AB_CARD_H,
@@ -125,7 +131,10 @@ def load() -> dict[str, Any]:
         "history": [],
         "media_id": None,
         "protagonist": PROTAGONIST_NAME,
-        "story_id": "sudip-2026-01",
+        "story_id": "sk_01_flat304_knock",
+        "bank_index": 0,
+        "used_story_ids": [],
+        "asset_fallbacks": [],
         "titles": [],
         "character_lock": SUDIP_REFERENCE_LOCK["identity"] + "; " + SUDIP_REFERENCE_LOCK["wardrobe"],
         "entity_profile": ENTITY_ROLE_LABELS["neighbor"],
@@ -143,6 +152,9 @@ def load() -> dict[str, Any]:
     except FileNotFoundError:
         pass
     base_state["protagonist"] = PROTAGONIST_NAME
+    base_state.setdefault("asset_fallbacks", [])
+    base_state.setdefault("used_story_ids", [])
+    base_state.setdefault("bank_index", 0)
     return base_state
 
 
@@ -552,6 +564,78 @@ def background(scene: str, ph: str = "", act: int = 1, ts: str = "02:14:09 AM") 
             top_y = py0 + 332
             d.rounded_rectangle((px0 + 48, top_y, px1 - 48, min(py1 - 48, top_y + bh)), 22, fill=(44, 58, 90))
             d.multiline_text((cx, top_y + 18), txt, font=f_msg, fill=(245, 248, 255), anchor="ma", align="center", spacing=8)
+
+    elif scene in ("highway", "dim_roadside"):
+        d.rectangle((0, 0, W, 1100), fill=(11, 14, 22))
+        d.polygon([(0, 1540), (430, 780), (650, 780), (W, 1540)], fill=(24, 27, 34))
+        for ry, rh in ((820, 62), (950, 78), (1120, 96)):
+            d.rectangle((526, ry, 554, ry + rh), fill=(138, 144, 156))
+        d.line((830, 520, 830, 1120), fill=(30, 33, 42), width=14)
+        d.ellipse((798, 488, 862, 552), fill=(246, 212, 134))
+        d.polygon([(830, 540), (620, 1260), (1040, 1260)], fill=(246, 212, 134, 34))
+
+    elif scene == "petrol_pump":
+        d.rectangle((0, 0, W, 1540), fill=(12, 15, 22))
+        d.rectangle((140, 420, 940, 508), fill=(34, 39, 52), outline=(58, 66, 84), width=6)
+        d.rectangle((200, 486, 880, 500), fill=(224, 234, 240, 195))
+        d.rectangle((240, 508, 284, 1110), fill=(28, 33, 44))
+        d.rectangle((796, 508, 840, 1110), fill=(28, 33, 44))
+        d.rounded_rectangle((438, 720, 642, 1110), 18, fill=(38, 44, 58), outline=(16, 20, 28), width=8)
+        d.rounded_rectangle((476, 768, 604, 836), 8, fill=(16, 26, 38))
+        d.polygon([(200, 500), (880, 500), (1000, 1540), (80, 1540)], fill=(219, 230, 238, 24))
+
+    elif scene == "cab":
+        d.rectangle((0, 0, W, 1540), fill=(11, 13, 19))
+        d.polygon([(100, 400), (980, 400), (1030, 960), (50, 960)], fill=(18, 23, 34), outline=(37, 42, 54), width=14)
+        d.rounded_rectangle((380, 460, 700, 532), 14, fill=(24, 28, 38), outline=(72, 80, 98), width=4)
+        d.polygon([(260, 960), (460, 640), (620, 640), (820, 960)], fill=(30, 34, 46))
+        d.rectangle((0, 960, W, 1540), fill=(18, 21, 29))
+
+    elif scene == "stair_landing":
+        d.rectangle((0, 0, W, 1540), fill=(18, 20, 26))
+        d.rectangle((280, 440, 800, 720), fill=(8, 9, 13))
+        for i in range(6):
+            y = 720 + i * 64
+            x = 250 - i * 32
+            d.rectangle((x, y, W - x, y + 64), fill=(48 - i * 3, 49 - i * 3, 56 - i * 3))
+        d.line((260, 680, 80, 1120), fill=(92, 96, 108), width=10)
+        d.line((820, 680, 1000, 1120), fill=(92, 96, 108), width=10)
+
+    elif scene == "metro_station":
+        d.rectangle((0, 0, W, 1540), fill=(16, 20, 29))
+        d.rounded_rectangle((140, 336, 940, 362), 8, fill=(219, 232, 255, 205))
+        d.rounded_rectangle((120, 456, 960, 1084), 18, fill=(28, 34, 46), outline=(54, 64, 82), width=10)
+        d.rounded_rectangle((200, 536, 490, 856), 10, fill=(13, 17, 24))
+        d.rounded_rectangle((590, 536, 880, 856), 10, fill=(13, 17, 24))
+
+    elif scene == "terrace":
+        d.rectangle((0, 0, W, 1540), fill=(10, 14, 24))
+        d.ellipse((736, 246, 824, 334), fill=(218, 224, 238, 205))
+        d.rectangle((0, 920, W, 1540), fill=(23, 25, 32))
+        d.rounded_rectangle((220, 520, 540, 920), 18, fill=(30, 34, 43), outline=(48, 54, 66), width=8)
+        d.rounded_rectangle((250, 490, 510, 526), 8, fill=(42, 48, 60))
+
+    elif scene == "parking_basement":
+        d.rectangle((0, 0, W, 1540), fill=(15, 17, 24))
+        for px in (180, 780):
+            d.rectangle((px, 340, px + 120, 1120), fill=(38, 41, 50))
+            d.rectangle((px, 880, px + 120, 968), fill=(201, 155, 46))
+        d.rounded_rectangle((420, 210, 660, 234), 6, fill=(220, 230, 226, 185))
+
+    elif scene == "pg_kitchen":
+        d.rectangle((0, 0, W, 1540), fill=(15, 18, 24))
+        d.rounded_rectangle((650, 440, 910, 1120), 14, fill=(40, 48, 62), outline=(21, 25, 34), width=8)
+        d.polygon([(650, 440), (420, 980), (650, 1120)], fill=(184, 216, 255, 42))
+        d.rectangle((140, 860, 580, 1120), fill=(30, 34, 43))
+        d.rounded_rectangle((260, 760, 360, 860), 12, fill=(58, 66, 82))
+
+    elif scene == "balcony":
+        d.rectangle((0, 0, W, 1540), fill=(11, 15, 24))
+        d.rectangle((160, 420, 920, 1000), fill=(21, 24, 34))
+        d.rectangle((610, 540, 710, 660), fill=(228, 194, 126, 170))
+        d.rectangle((0, 880, W, 900), fill=(58, 64, 80))
+        for rx in (180, 360, 540, 720, 900):
+            d.line((rx, 880, rx, 1120), fill=(44, 49, 63), width=12)
 
     else:  # room
         d.rectangle((0, 0, W, 1540), fill=(17, 19, 25))
@@ -1110,28 +1194,29 @@ def video(
     act = int(s.get("act") or act_for_part(n))
     raw_beats: list[dict[str, Any]] = []
 
-    if r:
-        said = {"A": "ए", "B": "बी"}
-        raw_beats.append(
-            {
-                "phase": "recap",
-                "dur": 4.2,
-                "speaking": True,
-                "dialogue": f"अगर {said[r['other']]} चुनता, तो {r['fate']}",
-                "caption_h": r["fate_h"],
-                "scene": "corridor",
-                "who": "entity",
-                "sfx": "heartbeat",
-                "earbuds": s["beats"][0].get("earbuds", "on"),
-                "ph": "",
-                "red": True,
-                "head": f"Agar {r['other']} chunte to...",
-                "smart_note": r["smart_note_h"],
-            }
-        )
-
+    # Spoiler-free opening: keep 0-5s hook FIRST, place red losing-option recap right AFTER hook!
     for b in s["beats"]:
         raw_beats.append(dict(b))
+
+    if r:
+        said = {"A": "ए", "B": "बी"}
+        recap_beat = {
+            "phase": "recap",
+            "dur": 6.5,
+            "speaking": True,
+            "dialogue": f"अगर {said[r['other']]} चुनता, तो {r['fate']}",
+            "caption_h": r["fate_h"],
+            "scene": "corridor",
+            "who": "entity",
+            "sfx": "heartbeat",
+            "earbuds": raw_beats[0].get("earbuds", "on") if raw_beats else "on",
+            "ph": "",
+            "red": True,
+            "head": f"Agar {r['other']} chunte to...",
+            "smart_note": r["smart_note_h"],
+        }
+        insert_idx = 1 if len(raw_beats) >= 1 else 0
+        raw_beats.insert(insert_idx, recap_beat)
 
     # Synthesize individual TTS clips ONLY when speaking=True (zero constant narrator!)
     temp_clips: list[str] = []
@@ -1268,8 +1353,111 @@ def _build_post_caption(d: dict[str, Any]) -> str:
     )
 
 
-def make(part: int = 0, count: int = 3) -> None:
-    """Generate daily batch (default 3 distinct 45-60s drafts at 9:00 IST)."""
+def story_from_bank(
+    state: dict[str, Any],
+    choice: str,
+    bank_story: dict[str, Any],
+    variant: int = 0,
+) -> dict[str, Any]:
+    """Expand a structured ~2-min story from stories_bank.json with deterministic 2D asset fallback."""
+    n = state["part"] % 5 + 1
+    act = act_for_part(n)
+    act_lock = ENTITY_ACT_LOCKS[act]
+    manifest = load_manifest()
+    role = normalize_entity_role(bank_story.get("villain_role") or state.get("villain") or "neighbor")
+    other = "B" if choice == "A" else "A"
+    recap = n > 1 and bool(state.get("a") and state.get("b"))
+
+    opt_a = bank_story.get("option_a") or {"d": state.get("a", "रुक जाओ"), "h": state.get("a_h", "Ruk jao")}
+    opt_b = bank_story.get("option_b") or {"d": state.get("b", "भाग जाओ"), "h": state.get("b_h", "Bhaag jao")}
+    other_opt = opt_b if other == "B" else opt_a
+
+    arc = {
+        "id": bank_story["id"],
+        "name": bank_story.get("category", "apartment").title(),
+        "setting": bank_story.get("setting", "modern Indian apartment corridor at night"),
+        "hook_style": bank_story.get("ticking_clock", {}).get("label", ""),
+    }
+
+    beats: list[dict[str, Any]] = []
+    asset_resolutions: list[dict[str, Any]] = []
+    story_tags = list(bank_story.get("location_tags") or [])
+    for b in bank_story.get("beats", []):
+        res = resolve_background(
+            b.get("scene", "corridor"),
+            manifest=manifest,
+            tags=story_tags,
+            state=state,
+            story_id=bank_story["id"],
+        )
+        asset_resolutions.append(res)
+        speaking = bool(b.get("speaking", False)) and bool(str(b.get("dialogue") or "").strip())
+        scene_key = res["procedural_key"]
+        beats.append(
+            {
+                "phase": str(b.get("phase") or "scene"),
+                "dur": float(b.get("dur") or 11.0),
+                "speaking": speaking,
+                "dialogue": str(b.get("dialogue") or "").strip() if speaking else "",
+                "caption_h": sanitize_hinglish(b.get("caption_h"), "..."),
+                "scene": scene_key,
+                "requested_scene": b.get("scene", scene_key),
+                "asset_path": res["path"],
+                "asset_tier": res["tier"],
+                "who": normalize_who(b.get("who")),
+                "sfx": normalize_sfx(b.get("sfx"), "room_tone"),
+                "earbuds": str(b.get("earbuds") or "on"),
+                "ph": sanitize_hinglish(b.get("caption_h"), "")[:56] if scene_key in ("phone", "cctv") else "",
+                "voice_dur": 0.0,
+            }
+        )
+
+    beats = apply_earbud_state_machine(beats)
+    beats = clamp_beat_durations(beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
+
+    recap_obj = None
+    if recap:
+        recap_obj = {
+            "other": other,
+            "choice": choice,
+            "other_label_h": state.get(f"{other.lower()}_h") or other_opt.get("h", other),
+            "choice_label_h": state.get(f"{choice.lower()}_h") or (opt_a.get("h") if choice == "A" else opt_b.get("h")),
+            "fate": other_opt.get("losing_fate_d") or "अंधेरे में रास्ता बंद हो गया और कहानी वहीं खत्म हुई।",
+            "fate_h": other_opt.get("losing_fate_h") or "Andhere mein rasta band ho gaya aur kahani wahin khatam hui.",
+            "smart_note_h": f"Option {choice} jeeta — smarter choice!",
+        }
+
+    return {
+        "story_id": bank_story["id"],
+        "title": bank_story["title"],
+        "hook_h": sanitize_hinglish(bank_story.get("hook_h"), beats[0]["caption_h"][:54]),
+        "ticking_clock": bank_story.get("ticking_clock"),
+        "a": opt_a["d"],
+        "b": opt_b["d"],
+        "a_h": opt_a["h"],
+        "b_h": opt_b["h"],
+        "recap": recap_obj,
+        "villain": role,
+        "entity_role": role,
+        "entity_profile": ENTITY_ROLE_LABELS[role],
+        "act": act,
+        "act_label": act_lock["label"],
+        "arc": arc,
+        "beats": beats,
+        "lines": [b["dialogue"] or b["caption_h"] for b in beats],
+        "hl": [b["caption_h"] for b in beats],
+        "scenes": [b["scene"] for b in beats],
+        "who": [b["who"] for b in beats],
+        "ph": [b["ph"] for b in beats],
+        "protagonist": PROTAGONIST_NAME,
+        "character_lock": SUDIP_REFERENCE_LOCK,
+        "video_prompts": build_video_prompts(n, bank_story["title"], beats, role, arc),
+        "asset_resolutions": asset_resolutions,
+    }
+
+
+def make(part: int = 0, count: int = 3, story_id: str = "") -> None:
+    """Generate daily batch (default 3 distinct ~2-min drafts from stories_bank.json at 9:00 IST)."""
     state = load()
     if part:
         state["part"] = part - 1
@@ -1278,26 +1466,36 @@ def make(part: int = 0, count: int = 3) -> None:
     n = state["part"] % 5 + 1
     act = act_for_part(n)
     token_health = check_tokens("token_status.json")
-    print(f"{SERIES_BRAND} | Part {n} (Act {act}), drafts={count}, votes={votes}, winner={choice}")
+    bank = load_story_bank()
+    print(f"{SERIES_BRAND} | Part {n} (Act {act}), drafts={count}, bank={len(bank)}, votes={votes}, winner={choice}")
 
     drafts = []
     for idx in range(count):
         draft_id = idx + 1
-        arc = REAL_HORROR_ARCS[idx % len(REAL_HORROR_ARCS)]
-        style = f"{arc['name']} — {arc['hook_style']}"
-        s = story(state, choice, style, variant=idx)
+        chosen_bank = select_story_from_bank(state, variant=idx, story_id=story_id if idx == 0 else "")
+        if chosen_bank:
+            s = story_from_bank(state, choice, chosen_bank, variant=idx)
+            arc = s["arc"]
+            style = f"{chosen_bank.get('category', 'apartment').title()} — {chosen_bank.get('title')}"
+        else:
+            arc = REAL_HORROR_ARCS[idx % len(REAL_HORROR_ARCS)]
+            style = f"{arc['name']} — {arc['hook_style']}"
+            s = story(state, choice, style, variant=idx)
+
         video_file = f"video{draft_id}.mp4"
         thumb_file = f"thumb{draft_id}.jpg"
         captions_file = f"captions{draft_id}.json"
         caption_track = video(n, s, video_file, thumb_out=thumb_file, caption_out=captions_file, variant=idx)
         draft_entry = {
             "id": draft_id,
+            "story_id": s.get("story_id") or arc["id"],
             "base": state["part"],
             "n": n,
             "act": act,
             "act_label": s["act_label"],
             "arc_id": arc["id"],
             "arc_name": arc["name"],
+            "ticking_clock": s.get("ticking_clock"),
             "style": style,
             "protagonist": PROTAGONIST_NAME,
             "title": s["title"],
@@ -1314,6 +1512,7 @@ def make(part: int = 0, count: int = 3) -> None:
             "entity_profile": s["entity_profile"],
             "character_lock": s["character_lock"],
             "video_prompts": s["video_prompts"],
+            "asset_resolutions": s.get("asset_resolutions", []),
             "video_file": video_file,
             "thumb_file": thumb_file,
             "captions_file": captions_file,
@@ -1324,14 +1523,19 @@ def make(part: int = 0, count: int = 3) -> None:
         draft_entry["post_caption"] = _build_post_caption(draft_entry)
         drafts.append(draft_entry)
 
+    # Persist any logged asset_fallbacks into state.json cleanly
+    save(state)
+
     payload = {
-        "schema_version": 3,
+        "schema_version": 4,
         "series": SERIES_BRAND,
         "protagonist": PROTAGONIST_NAME,
         "generated_at": _iso_now(),
         "part": n,
         "act": act,
-        "target_duration": "45-60s",
+        "target_duration": "110-130s",
+        "story_bank_count": len(bank),
+        "asset_fallbacks": state.get("asset_fallbacks", [])[-10:],
         "token_health": token_health,
         "drafts": drafts,
     }
@@ -1377,6 +1581,14 @@ def publish(pick: int, url: str, platform: str = "instagram", thumb_url: str | N
 
     if d.get("recap"):
         state["losing_branch"] = d["recap"]
+    sid = d.get("story_id")
+    if sid:
+        state["story_id"] = sid
+        used = state.setdefault("used_story_ids", [])
+        if sid not in used:
+            used.append(sid)
+        state["bank_index"] = int(state.get("bank_index") or 0) + 1
+
     state["part"] = state["part"] + 1
     state["a"] = d["a"]
     state["b"] = d["b"]
@@ -1401,10 +1613,22 @@ def publish(pick: int, url: str, platform: str = "instagram", thumb_url: str | N
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "make"
     if cmd == "make":
-        make(int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 0, int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 3)
+        make(
+            int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 0,
+            int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 3,
+            sys.argv[4] if len(sys.argv) > 4 else "",
+        )
     elif cmd == "post":
-        publish(int(sys.argv[2]), sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "instagram", sys.argv[5] if len(sys.argv) > 5 else None)
+        publish(
+            int(sys.argv[2]),
+            sys.argv[3],
+            sys.argv[4] if len(sys.argv) > 4 else "instagram",
+            sys.argv[5] if len(sys.argv) > 5 else None,
+        )
     elif cmd == "check-tokens":
         check_tokens()
+    elif cmd == "resolve-asset":
+        st = load()
+        print(json.dumps(resolve_background(sys.argv[2] if len(sys.argv) > 2 else "petrol_pump", state=st), ensure_ascii=False, indent=2))
     else:
         raise SystemExit(f"Unknown command: {cmd}")

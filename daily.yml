@@ -58,6 +58,11 @@ on:
         options:
           - "false"
           - "true"
+      story_id:
+        description: "Optional story ID from stories_bank.json"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -95,6 +100,7 @@ jobs:
       PLATFORM: ${{ inputs.platform || 'instagram' }}
       KEEP_DRAFTS: ${{ inputs.keep_drafts || '3' }}
       DRY_RUN: ${{ inputs.dry_run || 'false' }}
+      STORY_ID: ${{ inputs.story_id || '' }}
 
     steps:
       - name: Checkout repository
@@ -121,11 +127,19 @@ jobs:
       - name: Generate 3 daily drafts
         if: env.ACTION == 'make'
         run: |
-          python bot.py make "$PART" "$COUNT"
+          python bot.py make "$PART" "$COUNT" "$STORY_ID"
           if [ "$DRY_RUN" = "true" ]; then
             echo "Dry run enabled; skipping draft release upload."
           else
             gh release create "draft-${{ github.run_id }}" video*.mp4 thumb*.jpg captions*.json captions*.srt drafts.json token_status.json --title "Sudip Ki Raat Drafts" --notes-file drafts.json
+            git config user.name "sudip-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git pull --rebase origin main || true
+            git add -f state.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(state): log asset fallbacks after draft generation"
+              git push origin main
+            fi
           fi
 
       - name: Publish approved draft

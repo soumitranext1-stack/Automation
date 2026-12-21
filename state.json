@@ -1,7 +1,10 @@
 {
   "part": 1,
-  "story_id": "sudip-2026-01",
+  "story_id": "sk_01_flat304_knock",
   "protagonist": "Sudip",
+  "bank_index": 0,
+  "used_story_ids": [],
+  "asset_fallbacks": [],
   "history": [
     "2:14 AM par Sudip ke flat 304 mein do normal knock hue. Peephole se ek aam padosi khada tha, polite voice mein bola Blinkit parcel niche gir gaya tha. Sudip ne app khola—koi order tha hi nahi. Tabhi corridor ka CCTV light blink hua aur WhatsApp voice note aaya jiske peeche uske hi room ka fan sunai diya."
   ],

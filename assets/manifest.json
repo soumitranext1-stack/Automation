@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "renderer": "2d",
+  "safe_zones": {
+    "canvas": [
+      1080,
+      1920
+    ],
+    "phone_box": [
+      440,
+      560,
+      996,
+      1340
+    ],
+    "door_zone": [
+      230,
+      360,
+      850,
+      1120
+    ],
+    "caption_y": 1135,
+    "ab_zone_y": [
+      1220,
+      1416
+    ]
+  },
+  "generic_fallback": "corridor",
+  "backgrounds": {
+    "darwaza": {
+      "id": "darwaza",
+      "path": "assets/backgrounds/darwaza.svg",
+      "procedural_key": "darwaza",
+      "tags": [
+        "apartment",
+        "door",
+        "indoor",
+        "knock"
+      ],
+      "fallback": "corridor",
+      "prompt": "2D flat noir vertical sketch of Indian flat door 304, brass peephole, warm light crack under door, safe lower A/B margin."
+    },
+    "corridor": {
+      "id": "corridor",
+      "path": "assets/backgrounds/corridor.svg",
+      "procedural_key": "corridor",
+      "tags": [
+        "apartment",
+        "hallway",
+        "indoor",
+        "generic"
+      ],
+      "fallback": "room",
+      "prompt": "2D noir Indian apartment corridor with overhead tubelight cone, perspective tiled floor, two side wooden flat doors."
+    },
+    "peephole": {
+      "id": "peephole",
+      "path": "assets/backgrounds/peephole.svg",
+      "procedural_key": "peephole",
+      "tags": [
+        "apartment",
+        "door",
+        "pov",
+        "indoor"
+      ],
+      "fallback": "darwaza",
+      "prompt": "2D circular wide-angle brass door peephole POV with hallway distortion and stark tube rim light."
+    },
+    "room": {
+      "id": "room",
+      "path": "assets/backgrounds/room.svg",
+      "procedural_key": "room",
+      "tags": [
+        "apartment",
+        "pg",
+        "indoor",
+        "bedroom",
+        "generic"
+      ],
+      "fallback": "corridor",
+      "prompt": "2D dark rented 1BHK bedroom sketch with AC indicator LED, quiet door edge, moody phone glow shadows."
+    },
+    "cctv": {
+      "id": "cctv",
+      "path": "assets/backgrounds/cctv.svg",
+      "procedural_key": "cctv",
+      "tags": [
+        "apartment",
+        "surveillance",
+        "corridor",
+        "indoor"
+      ],
+      "fallback": "corridor",
+      "prompt": "2D overhead hallway CCTV feed frame with subtle scanlines, timestamp HUD, muted night contrast."
+    },
+    "highway": {
+      "id": "highway",
+      "path": "assets/backgrounds/highway.svg",
+      "procedural_key": "highway",
+      "tags": [
+        "highway",
+        "road",
+        "night",
+        "outdoor",
+        "roadside"
+      ],
+      "fallback": "dim_roadside",
+      "prompt": "2D night Indian highway receding perspective with sparse sodium streetlight, lane dashes, fog horizon."
+    },
+    "dim_roadside": {
+      "id": "dim_roadside",
+      "path": "assets/backgrounds/dim_roadside.svg",
+      "procedural_key": "dim_roadside",
+      "tags": [
+        "highway",
+        "roadside",
+        "night",
+        "outdoor",
+        "generic"
+      ],
+      "fallback": "corridor",
+      "prompt": "2D generic dim Indian roadside at night with single amber lamp and long shadows."
+    },
+    "petrol_pump": {
+      "id": "petrol_pump",
+      "path": "assets/backgrounds/petrol_pump.svg",
+      "procedural_key": "petrol_pump",
+      "tags": [
+        "highway",
+        "roadside",
+        "fuel",
+        "outdoor"
+      ],
+      "fallback": "highway",
+      "prompt": "2D empty midnight Indian petrol pump canopy, flickering white tube lights, dark fuel dispenser silhouette."
+    },
+    "cab": {
+      "id": "cab",
+      "path": "assets/backgrounds/cab.svg",
+      "procedural_key": "cab",
+      "tags": [
+        "highway",
+        "vehicle",
+        "car",
+        "indoor"
+      ],
+      "fallback": "highway",
+      "prompt": "2D backseat cab POV looking through dark windshield toward empty night road, rearview mirror silhouette."
+    },
+    "lift": {
+      "id": "lift",
+      "path": "assets/backgrounds/lift.svg",
+      "procedural_key": "lift",
+      "tags": [
+        "apartment",
+        "elevator",
+        "indoor"
+      ],
+      "fallback": "corridor",
+      "prompt": "2D brushed-steel Indian apartment lift doors with red floor indicator LED and cool overhead glare."
+    },
+    "stair_landing": {
+      "id": "stair_landing",
+      "path": "assets/backgrounds/stair_landing.svg",
+      "procedural_key": "stair_landing",
+      "tags": [
+        "apartment",
+        "stairs",
+        "indoor"
+      ],
+      "fallback": "seedhi",
+      "prompt": "2D dim concrete Indian apartment stairwell landing under flickering motion-sensor LED."
+    },
+    "seedhi": {
+      "id": "seedhi",
+      "path": "assets/backgrounds/seedhi.svg",
+      "procedural_key": "seedhi",
+      "tags": [
+        "apartment",
+        "stairs",
+        "indoor"
+      ],
+      "fallback": "stair_landing",
+      "prompt": "2D concrete staircase steps receding into dark stairwell."
+    },
+    "aaina": {
+      "id": "aaina",
+      "path": "assets/backgrounds/aaina.svg",
+      "procedural_key": "aaina",
+      "tags": [
+        "apartment",
+        "mirror",
+        "indoor"
+      ],
+      "fallback": "room",
+      "prompt": "2D flat bathroom/hall mirror frame under cold flickering tube light with subtle condensation edge."
+    },
+    "khidki": {
+      "id": "khidki",
+      "path": "assets/backgrounds/khidki.svg",
+      "procedural_key": "khidki",
+      "tags": [
+        "apartment",
+        "window",
+        "outdoor",
+        "night"
+      ],
+      "fallback": "balcony",
+      "prompt": "2D dark bedroom window with security grill looking toward opposite Indian tower lights."
+    },
+    "balcony": {
+      "id": "balcony",
+      "path": "assets/backgrounds/balcony.svg",
+      "procedural_key": "balcony",
+      "tags": [
+        "apartment",
+        "outdoor",
+        "night",
+        "window"
+      ],
+      "fallback": "khidki",
+      "prompt": "2D late-night Indian apartment balcony railing facing dim opposite flat windows."
+    },
+    "metro_station": {
+      "id": "metro_station",
+      "path": "assets/backgrounds/metro_station.svg",
+      "procedural_key": "metro_station",
+      "tags": [
+        "urban_transit",
+        "metro",
+        "indoor",
+        "corridor"
+      ],
+      "fallback": "corridor",
+      "prompt": "2D empty late-night underground Indian metro coach/platform with harsh overhead LED strips."
+    },
+    "terrace": {
+      "id": "terrace",
+      "path": "assets/backgrounds/terrace.svg",
+      "procedural_key": "terrace",
+      "tags": [
+        "apartment",
+        "rooftop",
+        "outdoor",
+        "night"
+      ],
+      "fallback": "balcony",
+      "prompt": "2D windy apartment rooftop terrace at 3 AM with dark water tank silhouette and pale moonlight."
+    },
+    "parking_basement": {
+      "id": "parking_basement",
+      "path": "assets/backgrounds/parking_basement.svg",
+      "procedural_key": "parking_basement",
+      "tags": [
+        "apartment",
+        "parking",
+        "basement",
+        "indoor"
+      ],
+      "fallback": "corridor",
+      "prompt": "2D basement parking B1 pillars, yellow hazard stripes, low LED illumination."
+    },
+    "pg_kitchen": {
+      "id": "pg_kitchen",
+      "path": "assets/backgrounds/pg_kitchen.svg",
+      "procedural_key": "pg_kitchen",
+      "tags": [
+        "apartment",
+        "pg",
+        "kitchen",
+        "indoor"
+      ],
+      "fallback": "room",
+      "prompt": "2D quiet shared PG kitchen lit only by cracked fridge glow and dark steel shelves."
+    }
+  },
+  "props": {
+    "phone_frame": {
+      "id": "phone_frame",
+      "path": "assets/props/phone_frame.svg",
+      "category": "mobile",
+      "tags": [
+        "mobile",
+        "phone_frame"
+      ],
+      "fallback": "phone_frame"
+    },
+    "chat_bubble": {
+      "id": "chat_bubble",
+      "path": "assets/props/chat_bubble.svg",
+      "category": "mobile",
+      "tags": [
+        "mobile",
+        "chat_bubble"
+      ],
+      "fallback": "phone_frame"
+    },
+    "cctv_hud": {
+      "id": "cctv_hud",
+      "path": "assets/props/cctv_hud.svg",
+      "category": "surveillance",
+      "tags": [
+        "surveillance",
+        "cctv_hud"
+      ],
+      "fallback": "phone_frame"
+    },
+    "door_latch": {
+      "id": "door_latch",
+      "path": "assets/props/door_latch.svg",
+      "category": "apartment",
+      "tags": [
+        "apartment",
+        "door_latch"
+      ],
+      "fallback": "phone_frame"
+    },
+    "key_card": {
+      "id": "key_card",
+      "path": "assets/props/key_card.svg",
+      "category": "apartment",
+      "tags": [
+        "apartment",
+        "key_card"
+      ],
+      "fallback": "phone_frame"
+    },
+    "fuel_gauge": {
+      "id": "fuel_gauge",
+      "path": "assets/props/fuel_gauge.svg",
+      "category": "highway",
+      "tags": [
+        "highway",
+        "fuel_gauge"
+      ],
+      "fallback": "phone_frame"
+    },
+    "battery_low": {
+      "id": "battery_low",
+      "path": "assets/props/battery_low.svg",
+      "category": "mobile",
+      "tags": [
+        "mobile",
+        "battery_low"
+      ],
+      "fallback": "phone_frame"
+    },
+    "voice_note_wave": {
+      "id": "voice_note_wave",
+      "path": "assets/props/voice_note_wave.svg",
+      "category": "mobile",
+      "tags": [
+        "mobile",
+        "voice_note_wave"
+      ],
+      "fallback": "phone_frame"
+    }
+  },
+  "characters": {
+    "sudip": {
+      "neutral": {
+        "id": "sudip_neutral",
+        "path": "assets/characters/sudip/neutral.svg",
+        "state": "neutral",
+        "earbuds_safe": true
+      },
+      "tense": {
+        "id": "sudip_tense",
+        "path": "assets/characters/sudip/tense.svg",
+        "state": "tense",
+        "earbuds_safe": true
+      },
+      "shocked": {
+        "id": "sudip_shocked",
+        "path": "assets/characters/sudip/shocked.svg",
+        "state": "shocked",
+        "earbuds_safe": true
+      },
+      "reveal": {
+        "id": "sudip_reveal",
+        "path": "assets/characters/sudip/reveal.svg",
+        "state": "reveal",
+        "earbuds_safe": true
+      }
+    }
+  }
+}

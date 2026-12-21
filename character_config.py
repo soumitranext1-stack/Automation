@@ -9,9 +9,9 @@ from __future__ import annotations
 PROTAGONIST_NAME = "Sudip"
 SERIES_BRAND = "Sudip Ki Raat"
 
-# Target reel duration (seconds) so suspense breathes naturally
-TARGET_MIN_SECONDS = 45.0
-TARGET_MAX_SECONDS = 60.0
+# Target reel duration (seconds) — approx 2 minutes per Story Bank episode
+TARGET_MIN_SECONDS = 110.0
+TARGET_MAX_SECONDS = 130.0
 
 # Strict 1080x1920 layout safe zones (prevents clipped phone cards & overlapping A/B boxes)
 CANVAS_W = 1080
@@ -144,6 +144,16 @@ SCENES = (
     "lift",
     "seedhi",
     "khidki",
+    "stair_landing",
+    "balcony",
+    "highway",
+    "dim_roadside",
+    "petrol_pump",
+    "cab",
+    "metro_station",
+    "terrace",
+    "parking_basement",
+    "pg_kitchen",
 )
 
 SFX_TYPES = (
@@ -232,7 +242,7 @@ def clamp_beat_durations(beats: list[dict], min_total: float = TARGET_MIN_SECOND
             b["dur"] = round(max(2.0, float(b.get("dur", 4.5))), 2)
         return beats
 
-    target = 52.0 if total < min_total else 58.0
+    target = 118.0 if total < min_total else 126.0
     # Adjust proportionally while respecting spoken dialogue clip minimum lengths
     flex_total = sum(max(0.5, float(b.get("dur", 4.5)) - float(b.get("voice_dur", 0.0))) for b in beats)
     fixed_total = sum(float(b.get("voice_dur", 0.0)) for b in beats)

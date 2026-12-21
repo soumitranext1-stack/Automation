@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horror Reel Maker — Sudip Ki Raat</title>
-<meta name="description" content="Icon-first review studio for Sudip Ki Raat 45-60s horror reels with fullscreen player, delete-all cleanup, token health, and multi-platform publish.">
+<meta name="description" content="Icon-first review studio for Sudip Ki Raat ~2m (110-130s) 2D horror reels with story bank, asset fallback tracking, fullscreen player, delete-all cleanup, token health, and multi-platform publish.">
 <meta property="og:title" content="Horror Reel Maker — Sudip Ki Raat">
-<meta property="og:description" content="Icon-first review studio for Sudip Ki Raat 45-60s horror reels with fullscreen player, delete-all cleanup, token health, and multi-platform publish.">
+<meta property="og:description" content="Icon-first review studio for Sudip Ki Raat ~2m (110-130s) 2D horror reels with story bank, asset fallback tracking, fullscreen player, delete-all cleanup, token health, and multi-platform publish.">
 <style>
 :root{
   --bg:#080a0f;
@@ -95,11 +95,11 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,var(--red),var
 .token-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
 /* Draft cards grid */
-#drafts{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-top:16px}
+#drafts{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,388px));justify-content:center;gap:14px;margin-top:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .card-top strong{font-size:15px}
-.stage{position:relative;background:#040507;aspect-ratio:9/16;max-height:490px;display:grid;place-items:center;overflow:hidden}
+.stage{position:relative;background:#040507;aspect-ratio:9/16;max-height:460px;display:grid;place-items:center;overflow:hidden}
 .stage video,.stage img{width:100%;height:100%;object-fit:contain;background:#000}
 .stage-overlay-btns{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:4}
 .fab{
@@ -123,6 +123,9 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,var(--red),var
 .ab-box{padding:7px 8px;border-radius:8px;background:var(--card-2);border:1px solid var(--line);font-size:12px}
 .ab-box b{color:var(--amber);margin-right:4px}
 .recap{padding:7px 9px;border-radius:8px;background:rgba(170,22,34,.18);border:1px solid rgba(227,72,87,.45);font-size:11px;color:#ffc4ca}
+.story-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.clock-chip{padding:4px 8px;border-radius:6px;background:rgba(240,185,70,.12);border:1px solid rgba(240,185,70,.4);color:#f9dfa0;font-size:11px;font-weight:700}
+.sid-chip{padding:4px 8px;border-radius:6px;background:var(--card-2);border:1px solid var(--line);color:var(--muted);font-family:ui-monospace,monospace;font-size:10px}
 
 details.drawer{margin:0 12px 10px;background:#0c0f15;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px}
 details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px;list-style:none}
@@ -163,7 +166,9 @@ details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display
       <h1>Sudip Ki Raat</h1>
     </div>
     <div class="mini-badges">
-      <span class="badge ok">45–60s</span>
+      <span class="badge ok">~2m</span>
+      <span class="badge" id="bankBadge" title="Stories in stories_bank.json" hidden>0 Stories</span>
+      <span class="badge warn" id="fbBadge" title="Asset fallbacks logged" hidden>0 Fallbacks</span>
       <span class="badge" id="relBadge">0 Drafts</span>
       <span class="badge" id="tokBadge">Key</span>
     </div>
@@ -209,6 +214,7 @@ details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display
       <option value="false">LIVE</option>
       <option value="true">DRY</option>
     </select>
+    <input id="storyIdInput" type="text" autocomplete="off" placeholder="Story ID (auto)" aria-label="Optional Story ID from stories_bank.json">
   </div>
 
   <div class="prog">
@@ -457,7 +463,8 @@ details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display
     const thumbAsset = rel.assets.find(a => a.name === (d.thumb_file || `thumb${d.id}.jpg`));
     const capAsset = rel.assets.find(a => a.name === (d.captions_file || `captions${d.id}.json`));
     const act = Number(d.act || (d.n <= 2 ? 1 : (d.n <= 4 ? 2 : 3)));
-    const durTxt = d.duration ? `${Math.round(d.duration)}s` : "45-60s";
+    const durTxt = d.duration ? `${Math.round(d.duration)}s` : "110-130s";
+    const clockLabel = d.ticking_clock && (d.ticking_clock.label || d.ticking_clock.value) ? String(d.ticking_clock.label || d.ticking_clock.value) : "";
 
     let track = null;
     const vid = el("video", {
@@ -531,6 +538,10 @@ details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display
       el("div", { className: "stage" }, vid, img, liveCap, el("div", { className: "stage-overlay-btns" }, ...(thumbAsset ? [btnThumb] : []), btnFs)),
       toolStrip,
       el("div", { className: "mini-info" },
+        (clockLabel || d.story_id) ? el("div", { className: "story-meta" },
+          clockLabel ? el("span", { className: "clock-chip", textContent: `⏱ ${clockLabel}` }) : null,
+          d.story_id ? el("span", { className: "sid-chip", textContent: String(d.story_id) }) : null
+        ) : null,
         d.recap ? el("div", { className: "recap", textContent: `✕ ${d.recap.other}: ${d.recap.fate_h}  •  ✓ ${d.recap.choice}` }) : null,
         el("div", { className: "ab-row" },
           el("div", { className: "ab-box" }, el("b", { textContent: "A" }), el("span", { textContent: d.a_h || d.a || "" })),
@@ -580,6 +591,22 @@ details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display
     try { parsed = JSON.parse(rel.body || "null"); } catch (_) {}
     const list = Array.isArray(parsed) ? parsed : (parsed?.drafts || []);
     if (parsed?.token_health) renderTokens(parsed.token_health);
+    const bankCount = Number(parsed?.story_bank_count || 0);
+    if (bankCount > 0) {
+      $("bankBadge").textContent = `${bankCount} Stories`;
+      $("bankBadge").hidden = false;
+    } else {
+      $("bankBadge").hidden = true;
+    }
+    const fallbacks = Array.isArray(parsed?.asset_fallbacks) ? parsed.asset_fallbacks : [];
+    if (fallbacks.length > 0) {
+      $("fbBadge").textContent = `${fallbacks.length} Fallback${fallbacks.length === 1 ? "" : "s"}`;
+      $("fbBadge").hidden = false;
+      const summary = fallbacks.slice(-3).map(f => `${f.requested || "?"} → ${f.resolved || "?"} (${f.tier || "fallback"})`).join(" | ");
+      addBanner("warn", `Asset fallbacks logged: ${summary}`);
+    } else {
+      $("fbBadge").hidden = true;
+    }
     const box = $("drafts");
     box.replaceChildren();
     if (!list.length) { box.append(el("div", { className: "empty", textContent: "No drafts" })); return; }
@@ -609,9 +636,9 @@ details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display
   }
 
   function sanitizeInputs(raw) {
-    const allowed = ["action", "tag", "pick", "part", "count", "platform", "keep_drafts", "dry_run"];
+    const allowed = ["action", "tag", "pick", "part", "count", "platform", "keep_drafts", "dry_run", "story_id"];
     const out = {};
-    for (const k of allowed) if (raw[k] !== undefined && raw[k] !== null) out[k] = String(raw[k]);
+    for (const k of allowed) if (raw[k] !== undefined && raw[k] !== null && String(raw[k]) !== "") out[k] = String(raw[k]);
     return out;
   }
 
@@ -668,8 +695,8 @@ details.drawer summary{cursor:pointer;color:var(--muted);font-weight:700;display
   $("btnDelTok").onclick = () => { token = ""; try { localStorage.removeItem("tok"); } catch (_) {} updateTokUI(); say("Key removed"); };
   $("btnRefresh").onclick = loadDrafts;
   $("btnHealth").onclick = () => startWorkflow({ action: "check_tokens" });
-  $("btnGen3").onclick = () => startWorkflow({ action: "make", part: $("partSel").value, count: "3", dry_run: $("drySel").value });
-  $("btnTest1").onclick = () => startWorkflow({ action: "make", part: $("partSel").value, count: "1", dry_run: $("drySel").value });
+  $("btnGen3").onclick = () => startWorkflow({ action: "make", part: $("partSel").value, count: "3", dry_run: $("drySel").value, story_id: $("storyIdInput").value.trim() });
+  $("btnTest1").onclick = () => startWorkflow({ action: "make", part: $("partSel").value, count: "1", dry_run: $("drySel").value, story_id: $("storyIdInput").value.trim() });
   $("btnCleanOld").onclick = () => deleteAllOld($("keepSel").value);
   $("btnNukeAll").onclick = () => deleteAllOld("0");
   $("btnArchNuke").onclick = () => deleteAllOld("0");

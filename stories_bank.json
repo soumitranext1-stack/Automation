@@ -1,0 +1,2603 @@
+{
+  "schema_version": 1,
+  "series": "Sudip Ki Raat",
+  "protagonist": "Sudip",
+  "target_duration_range": "110-130s",
+  "count": 18,
+  "stories": [
+    {
+      "id": "sk_01_flat304_knock",
+      "title": "Flat 304 Knock",
+      "category": "apartment",
+      "setting": "3rd-floor rented 1BHK corridor, 2:14 AM",
+      "target_duration_sec": 120,
+      "location_tags": [
+        "room",
+        "darwaza",
+        "peephole",
+        "cctv",
+        "corridor"
+      ],
+      "props": [
+        "phone_frame",
+        "cctv_hud",
+        "door_latch",
+        "voice_note_wave"
+      ],
+      "villain_role": "neighbor",
+      "ticking_clock": {
+        "type": "knock_pattern",
+        "label": "2 knocks every 90 sec",
+        "start": "02:14 AM",
+        "end": "02:19 AM"
+      },
+      "hook_h": "2:14 AM... do normal knock. Order app pe kuch tha hi nahi.",
+      "hook_line": "दो बजकर चौदह मिनट। दो नॉर्मल नॉक। लेकिन ऐप पर कोई ऑर्डर ही नहीं था।",
+      "option_a": {
+        "d": "दरवाज़ा मत खोलो",
+        "h": "Darwaza mat kholo",
+        "losing_fate_h": "Darwaza kholne par corridor ki light band ho gayi aur koi andar khich le gaya.",
+        "losing_fate_d": "दरवाज़ा खोलते ही लाइट बंद हो गई और कोई अंदर खींच ले गया।"
+      },
+      "option_b": {
+        "d": "वॉइस नोट चलाओ",
+        "h": "Voice note chalao",
+        "losing_fate_h": "Voice note play hote hi speaker se uski apni hi breathing bahar se sync hui.",
+        "losing_fate_d": "वॉइस नोट चलते ही स्पीकर से उसकी अपनी सांसें बाहर से मैच हो गईं।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "room",
+          "who": "none",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:14 AM. Flat 304 par do normal knock."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "कोई ऑर्डर ही नहीं है... फिर बाहर कौन है?",
+          "earbuds": "on",
+          "caption_h": "Koi order hi nahi hai... phir bahar kaun hai?"
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "peephole",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Peephole mein aam padosi khada tha. Normal shirt, shaant chehra."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "darwaza",
+          "who": "hand",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Polite voice: Bhai gate khol, tera parcel niche gir gaya."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "room",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "मैंने तो दो दिन से कुछ मंगाया भी नहीं।",
+          "earbuds": "removed",
+          "caption_h": "Earbuds nikale: Maine 2 din se kuch mangaya hi nahi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cctv",
+          "who": "entity",
+          "sfx": "whatsapp_ring",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Corridor CCTV mein koi parcel nahi tha. Sirf woh khada tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Unknown voice note: Uske peeche mere hi ceiling fan ki awaaz thi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "peephole",
+          "who": "reflection",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Clock 2:17 AM. Uski parchhayi tubelight ke opposite hil rahi thi."
+        },
+        {
+          "phase": "decision",
+          "dur": 14,
+          "scene": "darwaza",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "अब क्या करूं? ए या बी?",
+          "earbuds": "removed",
+          "caption_h": "A: Darwaza mat kholo | B: Voice note chalao"
+        },
+        {
+          "phase": "sting",
+          "dur": 16,
+          "scene": "peephole",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Ashen skin. Milky-white eyes. Seedha peephole mein ghooma."
+        }
+      ]
+    },
+    {
+      "id": "sk_02_nh48_petrol_pump",
+      "title": "NH-48 Closed Pump",
+      "category": "highway",
+      "setting": "empty Indian highway fuel station, 3:06 AM",
+      "target_duration_sec": 122,
+      "location_tags": [
+        "petrol_pump",
+        "highway",
+        "cab",
+        "phone"
+      ],
+      "props": [
+        "fuel_gauge",
+        "phone_frame",
+        "battery_low"
+      ],
+      "villain_role": "delivery",
+      "ticking_clock": {
+        "type": "fuel_battery",
+        "label": "Fuel 4% | Battery 6%",
+        "start": "6%",
+        "end": "1%"
+      },
+      "hook_h": "Fuel reserve pe tha. Closed petrol pump pe ek hi aadmi khada tha.",
+      "hook_line": "फ्यूल रिज़र्व पर था। बंद पेट्रोल पंप पर बस एक ही आदमी खड़ा था।",
+      "option_a": {
+        "d": "गाड़ी लॉक रखो",
+        "h": "Gaadi lock rakho",
+        "losing_fate_h": "Sheesha utarte hi dashboard lights off ho gayi aur pichli seat pe koi baith gaya.",
+        "losing_fate_d": "शीशा उतरते ही डैशबोर्ड बंद हो गया और कोई पीछे बैठ गया।"
+      },
+      "option_b": {
+        "d": "आगे हाईवे लो",
+        "h": "Aage highway lo",
+        "losing_fate_h": "2 km aage gaadi dead ho gayi aur side mirror mein wahi uniform bhaagti dikhi.",
+        "losing_fate_d": "दो किलोमीटर आगे गाड़ी बंद हो गई और शीशे में वही आदमी दिखा।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "petrol_pump",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "NH-48, 3:06 AM. Fuel 4%. Phone battery 6%."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "cab",
+          "who": "none",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "भाई ये पंप तो तीन साल से बंद दिखा रहा है।",
+          "earbuds": "on",
+          "caption_h": "Map pe ye pump 3 saal se permanently closed hai."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "petrol_pump",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Nozzle ke paas ek ordinary attendant khada tha. Polite wave."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 13,
+          "scene": "cab",
+          "who": "hand",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Sheeshe pe knock: Sir cash ya UPI? 200 ka daal doon?"
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "UPI scanner पर नाम मेरा ही क्यों आ रहा है?",
+          "earbuds": "on",
+          "caption_h": "UPI scan pe mere hi naam ka account aaya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "highway",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Rear mirror mein piche ki road khali thi. Shadow aage badh raha tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "whatsapp_ring",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Battery 2%. Google Maps route seedha jungle link road pe ghoom gaya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "petrol_pump",
+          "who": "entity",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Attendant ke paas petrol pipe tha hi nahi—haath khaali the."
+        },
+        {
+          "phase": "decision",
+          "dur": 14,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "अब क्या करूं? लॉक रखूं या भाग जाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Gaadi lock rakho | B: Aage highway lo"
+        },
+        {
+          "phase": "sting",
+          "dur": 17,
+          "scene": "petrol_pump",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Windshield ke bilkul paas pale face, stark milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_03_lift_b2_stop",
+      "title": "Lift Stops at B2",
+      "category": "apartment",
+      "setting": "empty residential apartment lift, 1:58 AM",
+      "target_duration_sec": 118,
+      "location_tags": [
+        "lift",
+        "cctv",
+        "corridor",
+        "aaina"
+      ],
+      "props": [
+        "cctv_hud",
+        "key_card",
+        "phone_frame"
+      ],
+      "villain_role": "visitor",
+      "ticking_clock": {
+        "type": "floor_counter",
+        "label": "Floors dropping: 7 -> 3 -> B1 -> B2",
+        "start": "7",
+        "end": "B2"
+      },
+      "hook_h": "Building mein B2 floor hai hi nahi. Lift wahin ruk gayi.",
+      "hook_line": "इस बिल्डिंग में बी-टू फ्लोर है ही नहीं। लिफ्ट वहीं रुक गई।",
+      "option_a": {
+        "d": "डोर क्लोज़ दबाओ",
+        "h": "Door close dabao",
+        "losing_fate_h": "Button freeze ho gaya aur basement ki hawa se light dead hui.",
+        "losing_fate_d": "बटन फ्रीज़ हो गया और अंधेरा छा गया।"
+      },
+      "option_b": {
+        "d": "सीढ़ी से निकलो",
+        "h": "Seedhi se niklo",
+        "losing_fate_h": "Stair door andar se band tha aur neeche se footsteps upar aane lage.",
+        "losing_fate_d": "सीढ़ी का दरवाज़ा बंद था और कदम ऊपर आने लगे।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "lift",
+          "who": "none",
+          "sfx": "doorbell",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "1:58 AM. Building mein sirf B1 hai... display ne B2 dikhaya."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "lift",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "भाई मैंने तो तीसरा फ्लोर दबाया था।",
+          "earbuds": "on",
+          "caption_h": "Maine toh 3rd floor press kiya tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "corridor",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Darwaza khula. Bahar ek office shirt wala banda phone dekhta khada tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "lift",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Polite smile: Upar jaoge bhai? Main bas packet deke aata hoon."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "एक सेकंड, लिफ्ट के कैमरे में ये क्यों नहीं दिख रहा?",
+          "earbuds": "removed",
+          "caption_h": "Guard app CCTV mein lift mein sirf Sudip akela dikh raha tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "aaina",
+          "who": "reflection",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Mirror reflection half-second late palat raha tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "cctv",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "CCTV time stamp reverse ja raha tha: 1:58 -> 1:56."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "lift",
+          "who": "entity",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Usne Sudip ka exact room number aur Wi-Fi naam bola."
+        },
+        {
+          "phase": "decision",
+          "dur": 13,
+          "scene": "lift",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "ए दबाऊं या बाहर भागूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Door close dabao | B: Seedhi se niklo"
+        },
+        {
+          "phase": "sting",
+          "dur": 16,
+          "scene": "aaina",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Mirror mein wahi visitor — pale ashen face, milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_04_cab_route_loop",
+      "title": "Cab OTP Loop",
+      "category": "highway",
+      "setting": "late-night sedan cab backseat, outer ring road, 2:41 AM",
+      "target_duration_sec": 124,
+      "location_tags": [
+        "cab",
+        "highway",
+        "phone",
+        "petrol_pump"
+      ],
+      "props": [
+        "phone_frame",
+        "chat_bubble",
+        "fuel_gauge"
+      ],
+      "villain_role": "delivery",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "ETA stuck at 6 mins for 22 mins",
+        "start": "6m",
+        "end": "6m"
+      },
+      "hook_h": "Driver ka OTP share karne se pehle hi trip start ho gayi.",
+      "hook_line": "ओटीपी देने से पहले ही कैब की ट्रिप शुरू हो गई।",
+      "option_a": {
+        "d": "लाइव लोकेशन भेजो",
+        "h": "Live location bhejo",
+        "losing_fate_h": "Network E par gir gaya aur driver ne mirror mein smile band kar di.",
+        "losing_fate_d": "नेटवर्क गिर गया और ड्राइवर ने शीशे में घूरना शुरू किया।"
+      },
+      "option_b": {
+        "d": "ट्रैफिक पर उतरो",
+        "h": "Signal pe utro",
+        "losing_fate_h": "Signal khali tha aur child-lock click ho chuka tha.",
+        "losing_fate_d": "सिग्नल खाली था और चाइल्ड-लॉक लग चुका था।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "cab",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:41 AM. Cab ETA 6 min pe atka hua tha — pichle 22 min se."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "भाई ये तो वही फ्लाईओवर तीसरी बार आ गया।",
+          "earbuds": "on",
+          "caption_h": "Ye wahi flyover teesri baar cross hua."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Driver normal shirt mein tha, calm voice: Traffic diversion hai sir."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "highway",
+          "who": "none",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Sunsaan service lane pe ek bhi car nahi thi."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "ऐप पर ड्राइवर की फोटो किसी और की है।",
+          "earbuds": "removed",
+          "caption_h": "App notification: Your driver is still 1.2 km away."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cab",
+          "who": "reflection",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Rear mirror mein driver ne 40 second se blink nahi kiya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Asli driver ka call aaya: Sir main gate pe wait kar raha hoon."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 15,
+          "scene": "cab",
+          "who": "hand",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Sudip ne door latch khincha—child-lock already engaged."
+        },
+        {
+          "phase": "decision",
+          "dur": 14,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "लोकेशन भेजूं या शीशा तोड़ दूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Live location bhejo | B: Signal pe utro"
+        },
+        {
+          "phase": "sting",
+          "dur": 18,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Driver dheere peeche mudta hai — ashen face, milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_05_voice_note_room",
+      "title": "Voice Note Inside",
+      "category": "apartment",
+      "setting": "quiet PG room, rain outside, 1:47 AM",
+      "target_duration_sec": 116,
+      "location_tags": [
+        "room",
+        "phone",
+        "balcony",
+        "darwaza"
+      ],
+      "props": [
+        "voice_note_wave",
+        "phone_frame",
+        "battery_low"
+      ],
+      "villain_role": "friend",
+      "ticking_clock": {
+        "type": "message",
+        "label": "0:14 voice note recorded 10 sec ago",
+        "start": "0:00",
+        "end": "0:14"
+      },
+      "hook_h": "Friend ne voice note bheja. Background mein mera hi AC beep sunai diya.",
+      "hook_line": "दोस्त का वॉइस नोट आया। पीछे मेरे ही कमरे के एसी की बीप थी।",
+      "option_a": {
+        "d": "लाइट ऑन करो",
+        "h": "Light on karo",
+        "losing_fate_h": "Switch dabate hi bulb blink hua aur almari ka darwaza halka khula.",
+        "losing_fate_d": "लाइट जलते ही अलमारी का दरवाज़ा हल्का खुल गया।"
+      },
+      "option_b": {
+        "d": "कमरे से भागो",
+        "h": "Room se bhaago",
+        "losing_fate_h": "Chabi gayab thi aur corridor se wahi voice note live bajne laga.",
+        "losing_fate_d": "चाबी गायब थी और बाहर वही वॉइस नोट बजने लगा।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "1:47 AM. Roommate ka 14s voice note — par woh toh gaon gaya tha."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "room",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "अरे ये आवाज़ तो मेरे कमरे से ही रिकॉर्ड हुई है।",
+          "earbuds": "on",
+          "caption_h": "AC ki exact beep aur mera keyboard click sunai diya."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "balcony",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Balcony ke bahar normal hoodie wala ladka phone dekh raha tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Chat text: Bhai main niche hoon, charger de de."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "room",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": true,
+          "dialogue": "बैटरी 5% है... अभी कॉल करता हूँ।",
+          "earbuds": "removed",
+          "caption_h": "Real roommate ne video call pe station dikhaya — 400 km door."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Naya message: 'Typing...' lagataar 2 minute se chal raha tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "darwaza",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Wardrobe ke niche se light leak band ho gayi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "room",
+          "who": "reflection",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Phone selfie cam preview mein peeche koi khada tha."
+        },
+        {
+          "phase": "decision",
+          "dur": 13,
+          "scene": "room",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "लाइट जलाऊं या बाहर निकलूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Light on karo | B: Room se bhaago"
+        },
+        {
+          "phase": "sting",
+          "dur": 14,
+          "scene": "room",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Ashen pale face, milky-white eyes, phone flashlight ke andar."
+        }
+      ]
+    },
+    {
+      "id": "sk_06_parking_b1_horn",
+      "title": "B1 Car Horn",
+      "category": "apartment",
+      "setting": "basement parking B1, echoing pillar shadows, 2:09 AM",
+      "target_duration_sec": 120,
+      "location_tags": [
+        "parking_basement",
+        "cctv",
+        "lift",
+        "phone"
+      ],
+      "props": [
+        "key_card",
+        "cctv_hud",
+        "phone_frame"
+      ],
+      "villain_role": "neighbor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Motion LED turns off every 25s",
+        "start": "25s",
+        "end": "0s"
+      },
+      "hook_h": "Sudip ki car ka horn baj raha tha. Keys uski jeb mein thi.",
+      "hook_line": "मेरी गाड़ी का हॉर्न बज रहा था, पर चाबी मेरी जेब में थी।",
+      "option_a": {
+        "d": "सिक्योरिटी को बुलाओ",
+        "h": "Guard ko bulao",
+        "losing_fate_h": "Intercom line mein sirf horn aur thandi saans sunai di.",
+        "losing_fate_d": "इंटरकॉम में सिर्फ हॉर्न और सांसों की आवाज़ आई।"
+      },
+      "option_b": {
+        "d": "पिलर की तरफ बढ़ो",
+        "h": "Pillar check karo",
+        "losing_fate_h": "Sensor light band hui aur kisi ne key card chheen liya.",
+        "losing_fate_d": "लाइट बंद होते ही किसी ने कार्ड छीन लिया।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "parking_basement",
+          "who": "none",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:09 AM. B1 mein sirf Sudip ki bike/car alarm baj raha tha."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "parking_basement",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "गाड़ी तो मैंने खुद ऊपर से लॉक की थी।",
+          "earbuds": "on",
+          "caption_h": "Motion LED har 25 second mein off ho rahi thi."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "parking_basement",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Guard uniform mein ordinary aadmi torch leke aaya."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "cctv",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Calm voice: Sir windshield pe scratch tha, isliye bulaya."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "ग्रुप में तो लिखा है गार्ड आज छुट्टी पर है।",
+          "earbuds": "on",
+          "caption_h": "Society WhatsApp group: Night guard leave pe hai."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "parking_basement",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "LED on hui—aadmi 10 foot aur kareeb khada tha bina kadam ki awaaz."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "lift",
+          "who": "none",
+          "sfx": "doorbell",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Lift indicator ne B1 se seedha Terrace dikhaya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "parking_basement",
+          "who": "entity",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Usne Sudip ka exact flat number aur bike last digit bola."
+        },
+        {
+          "phase": "decision",
+          "dur": 13,
+          "scene": "parking_basement",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "पीछे भागूं या कॉल लगाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Guard ko bulao | B: Pillar check karo"
+        },
+        {
+          "phase": "sting",
+          "dur": 16,
+          "scene": "cctv",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: CCTV freeze frame — pale desaturated face, stark milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_07_stairwell_204",
+      "title": "Stairwell Step 14",
+      "category": "apartment",
+      "setting": "concrete apartment stairwell during power cut, 2:27 AM",
+      "target_duration_sec": 115,
+      "location_tags": [
+        "stair_landing",
+        "seedhi",
+        "darwaza",
+        "phone"
+      ],
+      "props": [
+        "battery_low",
+        "phone_frame",
+        "door_latch"
+      ],
+      "villain_role": "visitor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Phone torch battery 7%",
+        "start": "7%",
+        "end": "2%"
+      },
+      "hook_h": "Har floor ke 14 steps the. Is baar 22 gin chuka tha.",
+      "hook_line": "हर फ्लोर पर चौदह सीढ़ियां थीं। इस बार मैं बाईस गिन चुका था।",
+      "option_a": {
+        "d": "नीचे वापस जाओ",
+        "h": "Neeche wapas jao",
+        "losing_fate_h": "Piche ki seedhi gayab thi, sirf cold wall takrai.",
+        "losing_fate_d": "पीछे की सीढ़ी खत्म हो गई थी।"
+      },
+      "option_b": {
+        "d": "चौथे फ्लोर की कुंडी खटखटाओ",
+        "h": "Door knock karo",
+        "losing_fate_h": "Darwaza bina aawaaz khula aur andar se wahi awaaz aayi.",
+        "losing_fate_d": "दरवाज़ा अपने आप खुला और वही आवाज़ अंदर से आई।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "stair_landing",
+          "who": "none",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Power cut 2:27 AM. Torch battery 7%. Steps: 18... 19... 20..."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "seedhi",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "चौथा फ्लोर तो पहले आ जाना चाहिए था।",
+          "earbuds": "on",
+          "caption_h": "Har landing par wahi '3rd Floor' painted tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "stair_landing",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Upar landing pe ek normal aunt/visitor phone ki light jalaye khada tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "stair_landing",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Soft tone: Beta inverter down hai, upar se aa jao."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "मेरा फ्लोर नंबर तीन सौ चार है ना?",
+          "earbuds": "removed",
+          "caption_h": "Battery 4%. Time stamp freeze: 2:27 AM."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "seedhi",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Do shadows ek saath neeche ki taraf jhuk rahi thi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "darwaza",
+          "who": "hand",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Upar wali awaaz ab neeche wale darwaze se aayi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "stair_landing",
+          "who": "entity",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Usne Sudip ka exact naam bina pooche liya."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "stair_landing",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "नीचे भागूं या दरवाज़ा खटखटाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Neeche wapas jao | B: Door knock karo"
+        },
+        {
+          "phase": "sting",
+          "dur": 15,
+          "scene": "seedhi",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Torch flicker mein pale skin, milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_08_last_metro_coach",
+      "title": "Last Metro Coach",
+      "category": "urban_transit",
+      "setting": "empty late-night underground metro coach, 11:54 PM",
+      "target_duration_sec": 120,
+      "location_tags": [
+        "metro_station",
+        "corridor",
+        "aaina",
+        "phone"
+      ],
+      "props": [
+        "phone_frame",
+        "cctv_hud",
+        "battery_low"
+      ],
+      "villain_role": "visitor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Next station stuck: 90 sec",
+        "start": "90s",
+        "end": "0s"
+      },
+      "hook_h": "Aakhri metro thi. Window reflection mein ek extra seat bhari thi.",
+      "hook_line": "आखिरी मेट्रो खाली थी। शीशे में एक एक्स्ट्रा सीट भरी थी।",
+      "option_a": {
+        "d": "अगले कोच में जाओ",
+        "h": "Agla coach jao",
+        "losing_fate_h": "Inter-coach door lock tha aur piche lights band hone lagi.",
+        "losing_fate_d": "कोच का दरवाज़ा लॉक था और लाइट बंद होने लगी।"
+      },
+      "option_b": {
+        "d": "इमरजेंसी बटन दबाओ",
+        "h": "Emergency button dabao",
+        "losing_fate_h": "Intercom se announcer ne Sudip ka naam leke chup rehne kaha.",
+        "losing_fate_d": "इंटरकॉम से अनाउंसर ने उसका नाम लेकर चुप रहने कहा।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "metro_station",
+          "who": "none",
+          "sfx": "doorbell",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "11:54 PM. Last metro train. Poora coach khaali."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "aaina",
+          "who": "reflection",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "पीछे तो कोई नहीं है... फिर शीशे में कौन बैठा है?",
+          "earbuds": "on",
+          "caption_h": "Reflection mein 2 seats peeche koi shaant baitha tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "metro_station",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Next stop pe ordinary commuter laptop bag ke saath chadha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "corridor",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Polite nod: Ye train terminal jayegi na bhai?"
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "अनाउंसमेंट में अगला स्टेशन मेरा घर कैसे बोल रहा है?",
+          "earbuds": "removed",
+          "caption_h": "Train LED strip pe next stop ka naam glitch hoke 'HOME' hua."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "aaina",
+          "who": "reflection",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Commuter jab utha, uska reflection baitha hi raha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "metro_station",
+          "who": "shadow",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Speaker beep: 'Doors will not open'."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Phone offline tha phir bhi AirDrop request aayi: 'Mat dekho'."
+        },
+        {
+          "phase": "decision",
+          "dur": 13,
+          "scene": "metro_station",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "अगले कोच जाऊं या बटन दबाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Agla coach jao | B: Emergency button dabao"
+        },
+        {
+          "phase": "sting",
+          "dur": 16,
+          "scene": "aaina",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Ashen pale face, milky-white eyes, window glass ke bilkul paas."
+        }
+      ]
+    },
+    {
+      "id": "sk_09_terrace_tank_lid",
+      "title": "Terrace Door Open",
+      "category": "apartment",
+      "setting": "windy apartment rooftop water tank area, 2:52 AM",
+      "target_duration_sec": 116,
+      "location_tags": [
+        "terrace",
+        "stair_landing",
+        "cctv",
+        "phone"
+      ],
+      "props": [
+        "phone_frame",
+        "door_latch",
+        "cctv_hud"
+      ],
+      "villain_role": "neighbor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Water motor auto-off in 60s",
+        "start": "60s",
+        "end": "0s"
+      },
+      "hook_h": "Chhat ka lock upar se toota tha. Motor chala ke kaun aaya?",
+      "hook_line": "छत का ताला टूटा था। रात तीन बजे मोटर चलाने कौन गया?",
+      "option_a": {
+        "d": "नीचे लॉक कर दो",
+        "h": "Neeche lock karo",
+        "losing_fate_h": "Chat se chappal ki nahi, nange pair bhaagne ki awaaz aayi.",
+        "losing_fate_d": "ऊपर से तेज़ भागने की आवाज़ सीढ़ी पर आई।"
+      },
+      "option_b": {
+        "d": "CCTV बैकअप देखो",
+        "h": "CCTV backup dekho",
+        "losing_fate_h": "Camera ne 2 ghante pehle se Sudip ko chhat pe khada dikhaya.",
+        "losing_fate_d": "कैमरे में दो घंटे से सुदीप खुद छत पर खड़ा दिखा।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "terrace",
+          "who": "none",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:52 AM. Motor band karne upar aaya. Door latch open tha."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "terrace",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "टंकी का ढक्कन तो अभी-अभी हटाया गया है।",
+          "earbuds": "on",
+          "caption_h": "Farsh pe geela footprint seedha terrace edge tak."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "terrace",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Side pillar ke paas ordinary resident towel ke saath khada tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "terrace",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Calm voice: Bhai paani check kar raha tha, tu soja."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "अरे ये तो दूसरे ब्लॉक में शिफ्ट हो गए थे।",
+          "earbuds": "on",
+          "caption_h": "Old contact info: Woh flat pichle mahine se khali tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cctv",
+          "who": "entity",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Society cam clip: Koi chhat pe gaya hi nahi tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "terrace",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Water tank ke andar se knock ki awaaz aayi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "stair_landing",
+          "who": "hand",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Terrace door neeche se dheere band hone laga."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "terrace",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "लॉक करूं या सीसीटीवी देखूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Neeche lock karo | B: CCTV backup dekho"
+        },
+        {
+          "phase": "sting",
+          "dur": 15,
+          "scene": "terrace",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Moon rim-light mein ashen skin, milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_10_pg_kitchen_gas",
+      "title": "PG Kitchen 3 AM",
+      "category": "apartment",
+      "setting": "shared PG dark kitchen, steel utensils, 3:03 AM",
+      "target_duration_sec": 114,
+      "location_tags": [
+        "pg_kitchen",
+        "room",
+        "corridor",
+        "phone"
+      ],
+      "props": [
+        "phone_frame",
+        "chat_bubble",
+        "door_latch"
+      ],
+      "villain_role": "friend",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Kettle click repeated 4 times",
+        "start": "3:03 AM",
+        "end": "3:06 AM"
+      },
+      "hook_h": "Sab soke the. Kitchen mein kettle chauthi baar off hui.",
+      "hook_line": "पूरा पीजी सो रहा था। किचन में केतली चौथी बार अपने आप बंद हुई।",
+      "option_a": {
+        "d": "कमरे का दरवाज़ा लॉक करो",
+        "h": "Room lock karo",
+        "losing_fate_h": "Door ke neeche se gas ki nahi, thandi mitti ki smell aayi.",
+        "losing_fate_d": "दरवाज़े के नीचे से ठंडी हवा अंदर आई।"
+      },
+      "option_b": {
+        "d": "चाय बनाने वाले को बुलाओ",
+        "h": "Awaaz lagao",
+        "losing_fate_h": "Kitchen se bilkul Sudip ki hi awaaz ne jawab diya.",
+        "losing_fate_d": "किचन से ठीक सुदीप की ही आवाज़ ने जवाब दिया।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "pg_kitchen",
+          "who": "none",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "3:03 AM. Electric kettle click... PHIR se on ho gayi."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "corridor",
+          "who": "none",
+          "sfx": "footsteps",
+          "speaking": true,
+          "dialogue": "भाई कौन जगा है इस टाइम?",
+          "earbuds": "on",
+          "caption_h": "Saare 4 rooms ke lights band the."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "pg_kitchen",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Fridge light ke paas ek ordinary roommate cup pakde khada tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "pg_kitchen",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Normal smile: Neend nahi aa rahi, tu pi lega?"
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "इसके फोन से तो अभी-अभी चैट आया है।",
+          "earbuds": "removed",
+          "caption_h": "PG group message: 'I am stuck at friend's hostel tonight.'"
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "pg_kitchen",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Fridge close hua—kettle bina plug ke boil ho rahi thi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "corridor",
+          "who": "reflection",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Cup mein paani black mirror jaisa blank tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "pg_kitchen",
+          "who": "entity",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Roommate ne dheere kaha: Tera alarm kal subah nahi bajega."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "corridor",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "लॉक करूं या आवाज़ लगाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Room lock karo | B: Awaaz lagao"
+        },
+        {
+          "phase": "sting",
+          "dur": 15,
+          "scene": "pg_kitchen",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Fridge glow mein desaturated skin, milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_11_balcony_clothes",
+      "title": "Opposite Balcony 304",
+      "category": "apartment",
+      "setting": "rainy opposite tower balcony view, 2:22 AM",
+      "target_duration_sec": 118,
+      "location_tags": [
+        "balcony",
+        "khidki",
+        "room",
+        "phone"
+      ],
+      "props": [
+        "phone_frame",
+        "chat_bubble",
+        "battery_low"
+      ],
+      "villain_role": "neighbor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Phone zoom recording 01:00",
+        "start": "00:00",
+        "end": "01:00"
+      },
+      "hook_h": "Saamne wali flat 6 mahine se band thi. Aaj kisi ne pardaa hilaya.",
+      "hook_line": "सामने वाला फ्लैट महीनों से बंद था। आज किसी ने पर्दा हटाया।",
+      "option_a": {
+        "d": "अपना पर्दा गिराओ",
+        "h": "Curtain band karo",
+        "losing_fate_h": "Agli subah balcony glass pe bahar se ungli ke nishaan mile.",
+        "losing_fate_d": "सुबह शीशे पर बाहर से उंगलियों के निशान मिले।"
+      },
+      "option_b": {
+        "d": "वीडियो ज़ूम करके बनाओ",
+        "h": "Zoom video banao",
+        "losing_fate_h": "Screen mein focus lock hote hi woh camera ke paas dikh gaya.",
+        "losing_fate_d": "फोकस लॉक होते ही वह कैमरे के सामने दिखा।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "khidki",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:22 AM. Opposite empty tower ki sirf ek window lit."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "balcony",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "उस फ्लैट में तो ताला लगा हुआ है।",
+          "earbuds": "on",
+          "caption_h": "Saamne bilkul Sudip ke hi layout jaisa kamra."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "khidki",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Ordinary hoodie guy balcony railing pe khada coffee pee raha tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "balcony",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Normal wave. Sudip ne awkward smile wapas ki."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "ये मेरे कपड़े क्यों पहने हुए है?",
+          "earbuds": "on",
+          "caption_h": "Zoom 10x: Exact dark charcoal zip hoodie & white earbuds."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "khidki",
+          "who": "reflection",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Sudip ne earbuds nikale — usne bhi exact 1 second baad nikale."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Unknown text: 'Curtain khula rakhna'."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "balcony",
+          "who": "entity",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Light off hui aur 2 second mein grill khud bajne lagi."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "room",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "पर्दा बंद करूं या ज़ूम रखूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Curtain band karo | B: Zoom video banao"
+        },
+        {
+          "phase": "sting",
+          "dur": 15,
+          "scene": "khidki",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Grill ke theek peeche pale face, stark milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_12_delivery_otp_2am",
+      "title": "COD Order 2:18 AM",
+      "category": "apartment",
+      "setting": "apartment security intercom & main door, 2:18 AM",
+      "target_duration_sec": 116,
+      "location_tags": [
+        "darwaza",
+        "cctv",
+        "peephole",
+        "phone"
+      ],
+      "props": [
+        "phone_frame",
+        "cctv_hud",
+        "door_latch"
+      ],
+      "villain_role": "delivery",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "OTP expires in 00:45",
+        "start": "45s",
+        "end": "0s"
+      },
+      "hook_h": "COD order cancel tha. Delivery boy ke paas mera exact OTP tha.",
+      "hook_line": "कैश ऑन डिलीवरी कैंसल था। डिलीवरी बॉय के पास मेरा ओटीपी था।",
+      "option_a": {
+        "d": "ओटीपी मत बताओ",
+        "h": "OTP mat batao",
+        "losing_fate_h": "Order auto-delivered mark hua aur doorbell lagataar bajne lagi.",
+        "losing_fate_d": "ऑर्डर डिलीवर्ड दिखा और घंटी लगातार बजती रही।"
+      },
+      "option_b": {
+        "d": "इंटरकॉम से मना करो",
+        "h": "Intercom se mana karo",
+        "losing_fate_h": "Receiver uthate hi apne hi kamre ki background sound aayi.",
+        "losing_fate_d": "इंटरकॉम उठाते ही कमरे की ही आवाज़ सुनाई दी।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:18 AM. Delivery OTP alert: 45 sec remaining."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "darwaza",
+          "who": "none",
+          "sfx": "doorbell",
+          "speaking": true,
+          "dialogue": "भाई मैंने रात में कोई पैकेट नहीं मंगाया।",
+          "earbuds": "on",
+          "caption_h": "Main door doorbell ek baar politely baji."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "peephole",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Windbreaker pehne ordinary delivery guy box pakde khada tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "darwaza",
+          "who": "hand",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Polite voice: Sir sirf 4 digits bata do, nikal jaunga."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "ऐप पर तो राइडर कैंसल्ड है... ये कौन है?",
+          "earbuds": "removed",
+          "caption_h": "Phone SMS aaya: Sender = Sudip (Self)."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cctv",
+          "who": "entity",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Corridor cam mein box ke upar koi label nahi tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "peephole",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Delivery guy ne khud sahi 4-digit OTP padh diya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "darwaza",
+          "who": "shadow",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Box floor pe rakha—chhota sa metallic tap andar se aaya."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "darwaza",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "मना करूं या चुप रहूं?",
+          "earbuds": "removed",
+          "caption_h": "A: OTP mat batao | B: Intercom se mana karo"
+        },
+        {
+          "phase": "sting",
+          "dur": 15,
+          "scene": "peephole",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Ashen pale face, stark milky-white eyes, zero blink."
+        }
+      ]
+    },
+    {
+      "id": "sk_13_mirror_lag_bath",
+      "title": "Mirror Delay 0.8s",
+      "category": "apartment",
+      "setting": "small flat bathroom mirror under flickering tubelight, 1:55 AM",
+      "target_duration_sec": 112,
+      "location_tags": [
+        "aaina",
+        "room",
+        "phone",
+        "corridor"
+      ],
+      "props": [
+        "phone_frame",
+        "voice_note_wave"
+      ],
+      "villain_role": "friend",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Tube flicker every 12 seconds",
+        "start": "12s",
+        "end": "0s"
+      },
+      "hook_h": "Phone camera mein sab normal tha. Sheeshe mein blink late ho rahi thi.",
+      "hook_line": "कैमरे में सब नॉर्मल था। लेकिन शीशे में मेरी पलक लेट झपक रही थी।",
+      "option_a": {
+        "d": "शीशा ढक दो",
+        "h": "Mirror dhak do",
+        "losing_fate_h": "Towel gir gaya aur light off mein faint knock sunai diya.",
+        "losing_fate_d": "तौलिया गिर गया और अंधेरे में हल्की दस्तक हुई।"
+      },
+      "option_b": {
+        "d": "बाथरूम से निकलो",
+        "h": "Bahar nikal jao",
+        "losing_fate_h": "Bahar room mein light blink hui aur reflection peeche reh gaya.",
+        "losing_fate_d": "कमरे में लाइट झपकी और परछाईं वहीं रह गई।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "aaina",
+          "who": "reflection",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "1:55 AM. Face wash karte waqt reflection 0.8s late ruka."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "aaina",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "नींद की वजह से लग रहा है शायद।",
+          "earbuds": "on",
+          "caption_h": "Sudip ne dobara test kiya—haath uthaya, mirror late hila."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "corridor",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Flat ke bahar ordinary neighbor ne light ke baare mein poocha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "room",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Sudip ne towel liya, tubelight faint buzz kar rahi thi."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "कैमरा रिकॉर्डिंग में कोई लैग नहीं है।",
+          "earbuds": "removed",
+          "caption_h": "Front camera preview crystal clear tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "aaina",
+          "who": "reflection",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Sudip ne right side dekha—reflection ne seedha lens mein dekha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "aaina",
+          "who": "shadow",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Tubelight off flicker mein peeche koi khada tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "room",
+          "who": "hand",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Mirror glass ke andar se ek halki tap aayi."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "aaina",
+          "who": "reflection",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "शीशा ढकूं या भाग जाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Mirror dhak do | B: Bahar nikal jao"
+        },
+        {
+          "phase": "sting",
+          "dur": 14,
+          "scene": "aaina",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Mirror face turns desaturated pale with milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_14_dhaba_toll_fog",
+      "title": "Toll Plaza Lane 4",
+      "category": "highway",
+      "setting": "foggy midnight highway toll booth, 3:22 AM",
+      "target_duration_sec": 120,
+      "location_tags": [
+        "highway",
+        "cab",
+        "petrol_pump",
+        "phone"
+      ],
+      "props": [
+        "fuel_gauge",
+        "phone_frame",
+        "battery_low"
+      ],
+      "villain_role": "delivery",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "FASTag balance check frozen",
+        "start": "3:22 AM",
+        "end": "3:27 AM"
+      },
+      "hook_h": "FASTag scan hua. Boom barrier utha hi nahi.",
+      "hook_line": "फास्टैग कटने का मैसेज आ गया। फिर भी बैरियर नहीं उठा।",
+      "option_a": {
+        "d": "रिवर्स लेकर लेन बदलो",
+        "h": "Lane change karo",
+        "losing_fate_h": "Peeche ki gaadi ki headlights band thi aur rasta band mila.",
+        "losing_fate_d": "पीछे खड़ी गाड़ी की लाइटें बंद हो गईं।"
+      },
+      "option_b": {
+        "d": "बूथ वाले से बात करो",
+        "h": "Booth check karo",
+        "losing_fate_h": "Booth ke andar computer off tha par aawaaz active thi.",
+        "losing_fate_d": "बूथ बंद था लेकिन अंदर से आवाज़ आ रही थी।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "highway",
+          "who": "none",
+          "sfx": "doorbell",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "3:22 AM. Toll SMS: Rs 120 deducted. Barrier still closed."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "cab",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "भाई बाकी तीनों लेन बंद क्यों हैं?",
+          "earbuds": "on",
+          "caption_h": "Fog ke karan toll plaza bilkul sunsaan."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "highway",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Jacket pehne normal toll staff receipt leke nikla."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "cab",
+          "who": "hand",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Polite voice: Sir manual slip le lo, server down hai."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "इस पर्ची पर तो कल की तारीख़ छपी है।",
+          "earbuds": "on",
+          "caption_h": "Slip timestamp + Sudip ki car ka exact odometer reading."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "highway",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Side lane mein ek bhi booth attendant nahi tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "petrol_pump",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Radio static ke beech Sudip ka naam 2 baar baja."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Barrier khula—par aage lane board pe 'RETURN' likha tha."
+        },
+        {
+          "phase": "decision",
+          "dur": 13,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "लेन बदलूं या आगे निकल जाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Lane change karo | B: Booth check karo"
+        },
+        {
+          "phase": "sting",
+          "dur": 16,
+          "scene": "highway",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Fog headlight mein ashen face, milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_15_wifi_hotspot_name",
+      "title": "Wi-Fi Name Alert",
+      "category": "apartment",
+      "setting": "late-night laptop desk in rented 1BHK, 2:04 AM",
+      "target_duration_sec": 115,
+      "location_tags": [
+        "room",
+        "phone",
+        "corridor",
+        "darwaza"
+      ],
+      "props": [
+        "phone_frame",
+        "chat_bubble",
+        "door_latch"
+      ],
+      "villain_role": "neighbor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Hotspot device count rising: 1 -> 2 -> 3",
+        "start": "1",
+        "end": "3"
+      },
+      "hook_h": "Paas mein naya Wi-Fi aaya: 'Sudip_Door_Open_Hai'.",
+      "hook_line": "रात दो बजे नया वाई-फाई दिखा—सुदीप डोर ओपन है।",
+      "option_a": {
+        "d": "राउटर बंद करो",
+        "h": "Router off karo",
+        "losing_fate_h": "Wi-Fi band hone ke baad bhi Bluetooth alert aata raha.",
+        "losing_fate_d": "राउटर बंद हुआ पर ब्लूटूथ अलर्ट आता रहा।"
+      },
+      "option_b": {
+        "d": "दरवाज़े का लॉक देखो",
+        "h": "Door lock dekho",
+        "losing_fate_h": "Top chain halki si khuli hui thi aur hawa chal rahi thi.",
+        "losing_fate_d": "सेफ्टी चेन हल्की खुली मिली।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:04 AM. Nearby Wi-Fi list: 'Sudip_Door_Open_Hai' (Full bars)."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "room",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "भाई ये नाम किसने रखा है? फुल सिग्नल है।",
+          "earbuds": "on",
+          "caption_h": "Full signal matlab phone 5 meter ke andar tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "corridor",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Hallway mein naya tenant charger mangta hua mila."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "darwaza",
+          "who": "entity",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Casual voice: Bhai mera hotspot chal nahi raha, ek call?"
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "रुक जा... मैं अभी बाहर नहीं आ रहा।",
+          "earbuds": "removed",
+          "caption_h": "Signal meter 98% se 100% ho gaya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Wi-Fi name live update hua: 'Main_Andar_Nahi_Hoon_Na?'."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "room",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Desk lamp ke peeche wall shadow dheere move hui."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "darwaza",
+          "who": "hand",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Brass latch dheere niche ghooma."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "room",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "राउटर बंद करूं या लॉक चेक करूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Router off karo | B: Door lock dekho"
+        },
+        {
+          "phase": "sting",
+          "dur": 15,
+          "scene": "darwaza",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Door crack mein ashen face, milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_16_smartwatch_pulse",
+      "title": "Watch Pulse Warning",
+      "category": "apartment",
+      "setting": "dark bedroom, smartwatch warning glow, 3:12 AM",
+      "target_duration_sec": 114,
+      "location_tags": [
+        "room",
+        "phone",
+        "khidki",
+        "darwaza"
+      ],
+      "props": [
+        "battery_low",
+        "phone_frame",
+        "voice_note_wave"
+      ],
+      "villain_role": "visitor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Heart rate alert: 142 BPM",
+        "start": "88",
+        "end": "142"
+      },
+      "hook_h": "Watch ne '2 People Standing Near Bed' alert diya. Sudip akela tha.",
+      "hook_line": "घड़ी पर अलर्ट आया। कमरे में दो लोगों की सांसें डिटेक्ट हुईं।",
+      "option_a": {
+        "d": "टॉर्च ऑन करके घूमो",
+        "h": "Torch on karo",
+        "losing_fate_h": "Light ghumte hi fan ki shadow double ho gayi.",
+        "losing_fate_d": "टॉर्च घूमते ही परछाईं दो हो गईं।"
+      },
+      "option_b": {
+        "d": "कंबल के बाहर मत निकलो",
+        "h": "Chup pade raho",
+        "losing_fate_h": "Bistar ke side se koi thanda saans leke ruka.",
+        "losing_fate_d": "बिस्तर के पास कोई आकर रुक गया।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "3:12 AM. Smart sleep tracker: 2nd breathing pattern detected."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "room",
+          "who": "none",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "भाई मैं तो इस फ्लैट में अकेला रहता हूँ।",
+          "earbuds": "on",
+          "caption_h": "Pulse 92 -> 118 -> 134 BPM."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "khidki",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Streetlight ke niche ek normal aadmi upar window dekh raha tha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "room",
+          "who": "none",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Paani peene utha—kitchen side bilkul shaant."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "वॉच फिर से क्यों वाइब्रेट हुई?",
+          "earbuds": "removed",
+          "caption_h": "Sleep log ne 02:58 AM pe 'Door opened' dikhaya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "room",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Phone speaker mein low static aur extra breath sunai di."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "darwaza",
+          "who": "hand",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Andar ka door stopper apne aap side hua."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 13,
+          "scene": "khidki",
+          "who": "entity",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Window glass pe bahaar se 10 second tak koi hila nahi."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "room",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "टॉर्च जलाऊं या चुप रहूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Torch on karo | B: Chup pade raho"
+        },
+        {
+          "phase": "sting",
+          "dur": 15,
+          "scene": "room",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Phone flash mein pale face, stark milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_17_highway_dhaba_photo",
+      "title": "Selfie Background Guy",
+      "category": "highway",
+      "setting": "empty midnight roadside tea stall, 2:49 AM",
+      "target_duration_sec": 118,
+      "location_tags": [
+        "petrol_pump",
+        "highway",
+        "phone",
+        "cab"
+      ],
+      "props": [
+        "phone_frame",
+        "fuel_gauge",
+        "chat_bubble"
+      ],
+      "villain_role": "visitor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Next town: 18 km no signal",
+        "start": "18km",
+        "end": "12km"
+      },
+      "hook_h": "Chai stall pe selfie li. Peeche khada aadmi meri gaadi mein tha.",
+      "hook_line": "चाय की टपरी पर फोटो ली। पीछे खड़ा आदमी अब गाड़ी में है।",
+      "option_a": {
+        "d": "स्टॉप पे रुक जाओ",
+        "h": "Stall pe ruko",
+        "losing_fate_h": "Chaiwala shutter gira ke bola aaj koi aaya hi nahi.",
+        "losing_fate_d": "चायवाले ने कहा आज कोई आया ही नहीं था।"
+      },
+      "option_b": {
+        "d": "सीधा हाईवे भगाओ",
+        "h": "Direct bhaago",
+        "losing_fate_h": "Speedometer 100 pe tha par wahi milestone teen baar dikha.",
+        "losing_fate_d": "तेज़ रफ़्तार के बाद भी वही माइलस्टोन दिखा।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "petrol_pump",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:49 AM. Highway tea break. Next town 18 km."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": true,
+          "dialogue": "भाई ये पीछे मेरे दोस्त के पीछे कौन है?",
+          "earbuds": "on",
+          "caption_h": "Group photo zoom: Background mein normal sweater wala aadmi."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "highway",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Woh politely aaya: Bhai charger hai? Bas ek call."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Sudip ne window se powerbank diya. Bilkul normal vibes."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 11,
+          "scene": "cab",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "गाड़ी आगे बढ़ाते ही केबिन लाइट क्यों जली?",
+          "earbuds": "on",
+          "caption_h": "Backseat dome light bina button dabaye ON."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Photo gallery mein 3 nayi blurred selfies saved thi."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "highway",
+          "who": "shadow",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Rear mirror mein seatbelt apni jagah tightly buckled tha."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cab",
+          "who": "reflection",
+          "sfx": "lock_rattle",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Powerbank wire backseat ke andhere mein ja raha tha."
+        },
+        {
+          "phase": "decision",
+          "dur": 12,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "रुकूं या गाड़ी भगाऊं?",
+          "earbuds": "removed",
+          "caption_h": "A: Stall pe ruko | B: Direct bhaago"
+        },
+        {
+          "phase": "sting",
+          "dur": 16,
+          "scene": "cab",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Rear mirror full crop — pale skin, stark milky-white eyes."
+        }
+      ]
+    },
+    {
+      "id": "sk_18_intercom_missed_call",
+      "title": "Missed Call From 304",
+      "category": "apartment",
+      "setting": "apartment lobby & flat intercom, 2:07 AM",
+      "target_duration_sec": 120,
+      "location_tags": [
+        "corridor",
+        "darwaza",
+        "cctv",
+        "phone"
+      ],
+      "props": [
+        "phone_frame",
+        "cctv_hud",
+        "door_latch",
+        "voice_note_wave"
+      ],
+      "villain_role": "neighbor",
+      "ticking_clock": {
+        "type": "timer",
+        "label": "Intercom ring cycle: 3rd call",
+        "start": "Call 1",
+        "end": "Call 3"
+      },
+      "hook_h": "Guard intercom ne nahi—mere hi flat 304 se call aaya.",
+      "hook_line": "गेट से नहीं... मेरे ही फ्लैट नंबर 304 से कॉल आया।",
+      "option_a": {
+        "d": "कॉल उठाकर सुनो",
+        "h": "Call uthao",
+        "losing_fate_h": "Dusri taraf sirf Sudip ki 2 minute pehle ki awaaz bajne lagi.",
+        "losing_fate_d": "दूसरी तरफ उसकी खुद की पुरानी आवाज़ चली।"
+      },
+      "option_b": {
+        "d": "वायर खींच दो",
+        "h": "Wire hata do",
+        "losing_fate_h": "Wire nikalte hi mobile screen pe wahi intercom alert aaya.",
+        "losing_fate_d": "तार निकालते ही फोन पर वही अलर्ट आया।"
+      },
+      "beats": [
+        {
+          "phase": "hook",
+          "dur": 5,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "2:07 AM. Caller ID: 'FLAT 304' — Sudip ka apna room."
+        },
+        {
+          "phase": "hook",
+          "dur": 8,
+          "scene": "darwaza",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "अरे मैं तो खुद यहीं खड़ा हूँ।",
+          "earbuds": "on",
+          "caption_h": "Ring 2nd time... corridor bilkul silent."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "cctv",
+          "who": "entity",
+          "sfx": "footsteps",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Main gate cam pe ordinary electrician intercom check karta dikha."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "corridor",
+          "who": "entity",
+          "sfx": "room_tone",
+          "speaking": false,
+          "earbuds": "on",
+          "caption_h": "Calm voice: Bhai line test ho rahi hai, 1 minute."
+        },
+        {
+          "phase": "normal_stranger",
+          "dur": 12,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "room_tone",
+          "speaking": true,
+          "dialogue": "रात दो बजे कौन सी लाइन टेस्ट होती है?",
+          "earbuds": "removed",
+          "caption_h": "Society guard replied: Raat ko koi electrician nahi aaya."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "cctv",
+          "who": "shadow",
+          "sfx": "voice_note_glitch",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Corridor cam frozen at 2:07:00 AM."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "darwaza",
+          "who": "hand",
+          "sfx": "knock",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Ring 3rd time—receiver bina uthaye speaker ON hua."
+        },
+        {
+          "phase": "uncanny",
+          "dur": 14,
+          "scene": "corridor",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "Usne Sudip ka exact password hint aur room corner lamp bataya."
+        },
+        {
+          "phase": "decision",
+          "dur": 13,
+          "scene": "darwaza",
+          "who": "entity",
+          "sfx": "heartbeat",
+          "speaking": true,
+          "dialogue": "सुनूं या तार खींच दूं?",
+          "earbuds": "removed",
+          "caption_h": "A: Call uthao | B: Wire hata do"
+        },
+        {
+          "phase": "sting",
+          "dur": 16,
+          "scene": "cctv",
+          "who": "entity",
+          "sfx": "sting",
+          "speaking": false,
+          "earbuds": "removed",
+          "caption_h": "REVEAL: Camera glare mein pale ashen skin, milky-white eyes."
+        }
+      ]
+    }
+  ]
+}
