@@ -12,7 +12,9 @@ button,a.b{background:#e5485d;color:#fff;font-weight:600;text-decoration:none}
 button:disabled{opacity:.5}
 input{background:#1d1a35;color:#fff}
 progress{width:100%;height:18px}
-video{width:100%;border-radius:12px;margin-top:12px;background:#000}
+video{width:100%;border-radius:12px;background:#000}
+article{margin:24px 0;border-top:1px solid #2c2850;padding-top:12px}
+article h3{margin:0 0 8px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -23,11 +25,10 @@ video{width:100%;border-radius:12px;margin-top:12px;background:#000}
 <input id="tok" type="password" placeholder="GitHub token yahan paste karo">
 <button id="save">Token save karo</button>
 </div>
-<button id="start">▶ Nayi video banao</button>
+<button id="start">▶ 3 nayi video banao</button>
 <progress id="bar" max="100" value="0"></progress>
 <p id="msg">Taiyaar</p>
-<video id="vid" controls playsinline hidden></video>
-<a id="dl" class="b" hidden>⬇ Download</a>
+<div id="drafts"></div>
 <button id="out">Token hatao</button>
 </main>
 <script>
@@ -51,17 +52,33 @@ async function gh(path, opts = {}) {
 
 const runs = async () => (await gh("/actions/workflows/daily.yml/runs?per_page=5")).workflow_runs;
 
-async function video() {
-  const list = await gh("/releases?per_page=10");
+async function drafts() {
+  const list = (await gh("/releases?per_page=10")).filter(r => r.tag_name.startsWith("draft-"));
   list.sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const a = list[0] && list[0].assets.find(x => x.name === "video.mp4");
-  if (!a) return;
-  $("vid").src = $("dl").href = a.browser_download_url;
-  $("vid").hidden = $("dl").hidden = false;
+  const box = $("drafts");
+  box.replaceChildren();
+  if (!list[0]) return;
+  const rel = list[0];
+  for (const d of JSON.parse(rel.body)) {
+    const file = rel.assets.find(x => x.name === `video${d.id}.mp4`);
+    if (!file) continue;
+    const el = (tag, props) => Object.assign(document.createElement(tag), props);
+    const card = el("article", {});
+    const up = el("button", { textContent: "Ye wali upload karo" });
+    up.onclick = () => {
+      if (confirm(`"${d.title}" Instagram par upload karun?`)) start({ action: "post", tag: rel.tag_name, pick: String(d.id) });
+    };
+    card.append(el("h3", { textContent: `${d.id}. ${d.title} (Part ${d.n})` }),
+      el("video", { src: file.browser_download_url, controls: true, playsInline: true, preload: "metadata" }),
+      up, el("a", { className: "b", href: file.browser_download_url, textContent: "⬇ Download" }));
+    box.append(card);
+  }
 }
 
+const busy = on => document.querySelectorAll("#start, #drafts button").forEach(b => b.disabled = on);
+
 async function follow(run) {
-  $("start").disabled = true;
+  busy(true);
   while (run.status !== "completed") {
     const job = (await gh(`/actions/runs/${run.id}/jobs`)).jobs[0];
     const steps = job ? job.steps || [] : [];
@@ -72,20 +89,20 @@ async function follow(run) {
     await wait(6000);
     run = await gh("/actions/runs/" + run.id);
   }
-  if (run.conclusion === "success") { say("✅ Video ban gayi", 100); await video(); }
+  if (run.conclusion === "success") { say("✅ Kaam ho gaya", 100); await drafts(); }
   else say("❌ Fail hua. GitHub Actions mein error dekho.", 0);
-  $("start").disabled = false;
+  busy(false);
 }
 
-function fail(e) { say(e.message); $("start").disabled = false; }
+function fail(e) { say(e.message); busy(false); }
 
-$("start").onclick = async () => {
+async function start(inputs) {
   if (!token) return say("Pehle token save karo");
-  $("start").disabled = true;
+  busy(true);
   try {
     const old = new Set((await runs()).map(r => r.id));
     say("Shuru kar raha hoon...", 1);
-    await gh("/actions/workflows/daily.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main" }) });
+    await gh("/actions/workflows/daily.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs }) });
     for (let i = 0; i < 20; i++) {
       await wait(3000);
       const run = (await runs()).find(r => !old.has(r.id));
@@ -93,7 +110,8 @@ $("start").onclick = async () => {
     }
     throw new Error("Run nahi mila, page refresh karo");
   } catch (e) { fail(e); }
-};
+}
+$("start").onclick = () => start({ action: "make" });
 
 $("save").onclick = () => {
   token = $("tok").value.trim(); $("tok").value = "";
@@ -109,7 +127,7 @@ $("out").onclick = () => {
 show();
 (async () => {
   try {
-    await video();
+    await drafts();
     const active = (await runs()).find(r => r.status !== "completed");
     if (active) await follow(active);
   } catch (e) { fail(e); }

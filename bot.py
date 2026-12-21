@@ -1,4 +1,5 @@
-import os, re, json, array, math, base64, subprocess, time, random, requests
+import os, re, json, array, math, base64, subprocess, sys, time, random, requests
+from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 
 KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -6,45 +7,77 @@ TEXT_MODEL = os.environ.get("TEXT_MODEL") or "gemini-3.8-flash"
 TTS_MODEL = os.environ.get("TTS_MODEL") or "gemini-3.8-flash-tts"
 IG_ID, IG_TOKEN = os.environ.get("IG_USER_ID"), os.environ.get("IG_TOKEN")
 IG = "https://graph.instagram.com/v25.0"
-FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
-LATIN = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"  # A/B ke liye
+FONT = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
 W, H = 1080, 1920
 FPS = 24
 
 def gemini(model, body):
-    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                      headers={"x-goog-api-key": KEY}, json=body, timeout=300)
-    if not r.ok: raise SystemExit(f"Gemini error {r.status_code}: {r.text}")
-    return r.json()["candidates"][0]["content"]["parts"][0]
+    for attempt in range(4):
+        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                          headers={"x-goog-api-key": KEY}, json=body, timeout=300)
+        if r.ok: return r.json()["candidates"][0]["content"]["parts"][0]
+        if r.status_code not in (429, 500, 503) or attempt == 3: break
+        time.sleep(30 * (attempt + 1))
+    raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:500]}")
 
 def load():
     try: return json.load(open("state.json", encoding="utf-8"))
     except FileNotFoundError: return {"part": 0, "history": [], "media_id": None}
 
 def vote(state):
-    if not (IG_TOKEN and state["media_id"]): return random.choice("AB")
-    r = requests.get(f"{IG}/{state['media_id']}/comments",
-                     params={"access_token": IG_TOKEN, "fields": "text", "limit": 100}, timeout=60)
-    t = [c.get("text", "").strip().upper() for c in r.json().get("data", [])]
-    return "B" if t.count("B") > t.count("A") else "A"
+    """(choice, kitne log ne vote diya). Tie ya 0 vote par A."""
+    count = {"A": 0, "B": 0}
+    if IG_TOKEN and state.get("media_id"):
+        url, params = f"{IG}/{state['media_id']}/comments", {"access_token": IG_TOKEN, "fields": "text", "limit": 100}
+        while url:
+            j = requests.get(url, params=params, timeout=60).json()
+            if "error" in j: print("Comments nahi mile:", j["error"].get("message")); break
+            for c in j.get("data", []):
+                # "a", "B 🔥", "option b", "बी" sab gine jayenge
+                m = re.match(r"\W*(?:option\s*)?(a|b|ए|बी)(?![\w\u0900-\u097F])", c.get("text", "").strip(), re.I)
+                if m: count["A" if m[1].lower() in ("a", "ए") else "B"] += 1
+            url, params = j.get("paging", {}).get("next"), None
+    return ("B" if count["B"] > count["A"] else "A"), sum(count.values())
 
-def story(state, choice):
+STYLES = ("ghar ke andar ka darr (parivaar ki awaaz, aaina, darwaza)",
+          "phone ya technology wala darr (call, message, video, photo)",
+          "raat mein bahar ka darr (seedhi, gali, padosi, lift)")
+
+def story(state, choice, style):
     n = state["part"] % 5 + 1
+    recap = n > 1 and bool(state.get("a"))
+    other = "B" if choice == "A" else "A"
     prompt = f"""Tum Hindi (Devanagari) horror reel ke lekhak ho. 5 parts ki ek original kahani, hero 'Kabir'. Ab part {n} likho.
 Pichle parts: {state['history'][-(n-1):] if n > 1 else 'nayi kahani shuru karo, ek naya anokha darr socho'}
-Audience ne chuna: {choice if n > 1 else '-'} (kahani usi raste par aage badhe).
+{'Ye titles ho chuke hain, inse bilkul alag socho: ' + str(state.get('titles', [])) if n == 1 else ''}
+Is draft ka andaaz: {style}.
+Audience ne chuna: {f'{choice}: {state.get(choice.lower())}' if recap else '-'} (kahani usi raste par aage badhe).
+{f"Dusra option {other}: {state.get(other.lower())} nahi chuna gaya." if recap else ""}
 Niyam:
 - Theek 6 vaakya, har ek 6 se 12 shabd, bol-chaal ki aasaan Hindi.
-- Pehla vaakya seedha chaunkane wala ho, jaise koi namumkin baat. Mausam ya jagah ke varnan se shuru mat karo.
-- Har vaakya darr badhaye aur thos cheez dikhaye (awaaz, saansein, chehra, phone, parchai). 'ajeeb', 'rahasya' jaise khokhle shabd nahi.
+- Pehla vaakya seedha chaunkane wala ho. Mausam ya jagah ke varnan se shuru mat karo.
+- Har vaakya darr badhaye aur thos cheez dikhaye. 'ajeeb', 'rahasya' jaise khokhle shabd nahi.
 - Chhatha vaakya bada jhatka ho jo adhoora chhode (part 5 mein chaunkane wala ant).
 - A aur B dono khatarnaak lagein. Gore nahi.
-JSON do: title (max 4 shabd), lines (6 vaakya), a, b (max 4 shabd; part 5 mein bhi do),
-scenes (6 items, har vaakya ke liye: bahar, darwaza, andar ya seedhi),
-ghost (6 true/false: kis vaakya mein bhoot dikhe, zyada se zyada 3)."""
-    p = gemini(TEXT_MODEL, {"contents": [{"parts": [{"text": prompt}]}],
-                            "generationConfig": {"responseMimeType": "application/json"}})
-    return n, json.loads(p["text"])
+lines, a, b Devanagari mein (ye awaaz ke liye hain). title, hl, a_h, b_h, agar_h Roman Hinglish mein (ye screen ke liye hain, Devanagari bilkul nahi).
+hl = lines ke wahi 6 vaakya Hinglish mein; a_h, b_h, agar_h = a, b, agar Hinglish mein.
+JSON do: title (max 4 shabd), lines (6 vaakya), hl, a_h, b_h, agar_h, a, b (max 4 shabd; part 5 mein bhi do),
+agar (ek vaakya, max 14 shabd: agar Kabir dusra option chunta to uska kya bura ant hota aur kahani wahin khatam ho jati; sirf recap ke liye, warna khaali),
+scenes (6 items: bahar, darwaza, andar ya seedhi),
+ghost (6 true/false, zyada se zyada 3 true)."""
+    for attempt in range(2):
+        try:
+            x = json.loads(gemini(TEXT_MODEL, {"contents": [{"parts": [{"text": prompt}]}],
+                           "generationConfig": {"responseMimeType": "application/json"}})["text"])
+            assert len(x["lines"]) == 6 and len(x["hl"]) == 6 and all(x[k] for k in ("a", "b", "a_h", "b_h", "title")) and (not recap or (x["agar"] and x["agar_h"]))
+            assert not re.search(r"[\u0900-\u097F]", " ".join([x["title"], *x["hl"], x["a_h"], x["b_h"], x.get("agar_h") or ""]))
+            break
+        except (ValueError, KeyError, TypeError, AssertionError):
+            if attempt: raise RuntimeError("Story ka format do baar galat aaya")
+    x["recap"] = None
+    if recap:
+        x["recap"] = {"other": other, "choice": choice, "fate": x["agar"], "fate_h": x["agar_h"]}
+    return x
 
 def speak(text, out):
     d = gemini(TTS_MODEL, {"contents": [{"parts": [{"text": text, "speech_metadata": {"style": "tense hushed horror narrator, slow, long suspenseful pause after each sentence, fear rising"}}]}],
@@ -94,41 +127,88 @@ def background(scene):
     d.rectangle((0, 1500, W, H), fill=(9, 7, 16))
     return img
 
-def bhoot(d, x, y, a):
-    d.ellipse((x-70, y, x+70, y+160), fill=(0, 0, 0, a))
-    d.polygon([(x-90, y+110), (x+90, y+110), (x+160, y+520), (x-160, y+520)], fill=(0, 0, 0, a))
-    for dx in (-28, 28): d.ellipse((x+dx-13, y+65, x+dx+13, y+85), fill=(255, 40, 40, a))
+S = 2  # 2x par banao, phir chhota karo = smooth kinare
 
-def kabir(d, x, y, scared, blink, mouth):
-    d.rounded_rectangle((x-170, y+290, x+170, y+700), 100, fill=(150, 80, 40, 255))
-    d.ellipse((x-165, y, x+165, y+340), fill=(215, 165, 120, 255))
-    d.pieslice((x-175, y-20, x+175, y+250), 180, 360, fill=(30, 20, 20, 255))
+def layer(w, h):
+    img = Image.new("RGBA", (w*S, h*S)); d = ImageDraw.Draw(img)
+    p = lambda *v: [a*S for a in v]
+    return img, d, p
+
+@lru_cache(maxsize=1)
+def bhoot():
+    img, d, p = layer(400, 640)
+    black, pale = (8, 6, 12, 255), (196, 204, 200, 255)
+    d.polygon(p(130,190, 270,190, 340,600, 300,560, 265,630, 225,570, 190,635, 150,565, 105,620, 60,590), fill=(205, 205, 215, 235))
+    d.ellipse(p(105,20, 295,250), fill=black)
+    d.ellipse(p(137,65, 263,230), fill=pale)
+    for x in (172, 228):
+        d.ellipse(p(x-22,115, x+22,155), fill=(20, 8, 12, 255))
+        d.ellipse(p(x-6,129, x+6,141), fill=(255, 40, 40, 255))
+    d.ellipse(p(180,172, 220,222), fill=(25, 0, 5, 255))
+    for x0, x1, x2 in ((105,175,95), (295,225,305), (130,150,120), (270,250,285)):  # baal
+        d.polygon(p(x0,90, x1,35, x2,360), fill=black)
+    for side in (-1, 1):  # haath aur naakhun
+        sx = 200 + side*60
+        d.line(p(sx,240, sx+side*75,340, sx+side*50,440), fill=pale, width=16*S, joint="curve")
+        for k in (-22, -7, 8, 23):
+            d.line(p(sx+side*50,435, sx+side*50+k,500), fill=pale, width=5*S)
+    return img.resize((400, 640), Image.LANCZOS)
+
+@lru_cache(maxsize=128)
+def kabir(scared, blink, mouth):
+    img, d, p = layer(500, 760)
+    skin, shade, hair, line = (214, 160, 116, 255), (178, 120, 84, 255), (28, 20, 24, 255), (45, 24, 20, 255)
+    jacket, dark = (176, 58, 46, 255), (122, 36, 34, 255)
+    d.rounded_rectangle(p(70,370, 430,780), 110*S, fill=jacket)
+    d.polygon(p(185,380, 315,380, 250,520), fill=(225, 225, 230, 255))  # andar ki t-shirt
     for side in (-1, 1):
-        ex, ey = x + side*70, y+170
-        if blink: d.line((ex-42, ey, ex+42, ey), fill=(40, 20, 20, 255), width=10)
+        d.polygon(p(250+side*68,365, 250+side*120,400, 250+side*20,540), fill=dark)  # collar
+        d.line(p(250+side*130,520, 250+side*120,760), fill=dark, width=10*S)  # baazu
+    d.line(p(250,520, 250,760), fill=dark, width=6*S)
+    d.rectangle(p(212,310, 288,400), fill=shade)
+    for x in (92, 408):
+        d.ellipse(p(x-25,180, x+25,255), fill=skin); d.ellipse(p(x-10,200, x+10,235), fill=shade)
+    d.ellipse(p(100,50, 400,330), fill=skin)
+    d.polygon(p(108,210, 160,330, 250,375, 340,330, 392,210), fill=skin)  # jabda
+    d.pieslice(p(90,25, 410,290), 180, 360, fill=hair)
+    d.polygon(p(92,155, 100,235, 130,140, 170,165, 185,120, 235,160, 265,105, 300,150, 350,115, 370,150, 400,235, 408,155, 380,70, 330,50, 345,10, 270,30, 210,5, 190,40, 120,60), fill=hair)
+    for side in (-1, 1):
+        ex, ey = 250 + side*66, 222
+        if blink: d.arc(p(ex-40,ey-20, ex+40,ey+14), 10, 170, fill=line, width=8*S)
         else:
-            d.ellipse((ex-44, ey-46, ex+44, ey+46), fill=(255, 255, 255, 255))
-            r = 11 if scared else 22
-            d.ellipse((ex-r, ey-r, ex+r, ey+r), fill=(0, 0, 0, 255))
-        lift = 30 if scared else 0
-        d.line((ex-40, ey-62-(lift if side > 0 else 0), ex+40, ey-62-(lift if side < 0 else 0)), fill=(30, 20, 20, 255), width=14)
-    d.ellipse((x-32, y+260, x+32, y+272+mouth), fill=(90, 20, 30, 255))
+            h = 42 if scared else 30
+            d.ellipse(p(ex-40,ey-h, ex+40,ey+h), fill=(255, 255, 255, 255), outline=line, width=4*S)
+            look = 10 if scared else 0
+            r = 12 if scared else 20
+            d.ellipse(p(ex+look-r,ey-r, ex+look+r,ey+r), fill=(70, 38, 22, 255))
+            d.ellipse(p(ex+look-r//2,ey-r//2, ex+look+r//2,ey+r//2), fill=(0, 0, 0, 255))
+            d.ellipse(p(ex+look+2,ey-9, ex+look+10,ey-1), fill=(255, 255, 255, 255))
+        lift = 26 if scared else 0
+        d.line(p(ex-side*40,ey-52-lift, ex+side*42,ey-52), fill=hair, width=13*S)
+    d.line(p(250,232, 236,282, 258,286), fill=shade, width=7*S, joint="curve")
+    if scared or mouth > 12:
+        d.ellipse(p(220,305, 280,322+mouth//2+(14 if scared else 0)), fill=(80, 18, 28, 255), outline=line, width=4*S)
+        d.rectangle(p(232,308, 268,316), fill=(245, 240, 230, 255))
+    else: d.arc(p(218,292, 282,325), 25, 155, fill=line, width=7*S)
+    if scared:
+        d.ellipse(p(370,150, 394,182), fill=(150, 205, 255, 255)); d.polygon(p(372,160, 382,126, 392,160), fill=(150, 205, 255, 255))
+    return img.resize((500, 760), Image.LANCZOS)
 
-def overlay(title, text, part, options=None):
+def overlay(title, text, part, options=None, head=None):
     img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
     def put(t, y, size, col):
         d.multiline_text((W/2, y), wrap(d, t, font(size)), font=font(size), fill=col, anchor="ma",
                          align="center", spacing=20, stroke_width=4, stroke_fill="black")
-    put(f"भाग {part}", 180, 50, (110, 220, 170)); put(title, 270, 80, (255, 90, 110))
+    put(f"Part {part}", 180, 50, (110, 220, 170)); put(head or title, 270, 80, (255, 90, 110))
     if text: put(text, 430, 68, "white")
     if options:
         for y, letter, opt in zip((460, 660), "AB", options):
             d.rounded_rectangle((80, y, 1000, y+170), 40, fill=(45, 40, 85, 245))
-            d.text((180, y+85), letter, font=font(100, LATIN), fill=(255, 210, 90), anchor="mm")
+            d.text((180, y+85), letter, font=font(100, FONT), fill=(255, 210, 90), anchor="mm")
             size = 60
             while size > 30 and d.textlength(opt, font=font(size)) > 690: size -= 4
             d.text((620, y+85), opt, font=font(size), fill="white", anchor="mm")
-        put("नीचे कमेंट करो!", 870, 56, (110, 220, 170))
+        put("Neeche comment karo!", 870, 56, (110, 220, 170))
     return img
 
 def loudness(wav):
@@ -169,14 +249,21 @@ def render(shots, voice, out):
                     for x in (505, 575): d.ellipse((x-14, 900, x+14, 922), fill=(255, 40, 40, 255))
                 for x0, x1 in ((250, 540-gap), (540+gap, 830)):
                     d.rectangle((x0, 680, x1, 1500), fill=(96, 55, 32, 255), outline=(40, 20, 10, 255), width=10)
-            if shot["ghost"]: bhoot(d, 850 - int(120*prog), 800, int(255 * min(1, prog*1.6)))
+            if shot["ghost"]:
+                g = bhoot().copy()
+                g.putalpha(g.getchannel("A").point(lambda v: int(v * min(1, prog*1.6))))
+                img.paste(g, (650 - int(120*prog), 760 + int(14*math.sin(n/7))), g)
             if shot["scene"] == "bahar":
                 for x, y, ln in drops:
                     yy = (y + n*55) % H
                     d.line((x, yy, x-12, yy+ln), fill=(150, 170, 220, 90), width=3)
             level = levels[n] if n < len(levels) else 0
             shake = rnd.randint(-10, 10) if shot["ghost"] and t < 0.6 else 0
-            kabir(d, 320 + shake, 1190 + int(6*math.sin(n/10)), shot["ghost"] or i % 2 == 1, n % 70 < 4, int(level*70))
+            k = kabir(shot["ghost"] or i % 2 == 1, n % 70 < 4, int(level*10)*7)
+            img.paste(k, (70 + shake, 1130 + int(6*math.sin(n/10))), k)
+            if shot.get("red"):  # "agar" wala scene laal
+                img = Image.blend(img, Image.new("RGB", (W, H), (120, 0, 10)), 0.35)
+                d = ImageDraw.Draw(img, "RGBA")
             # dheere zoom (har shot mein andar ya bahar)
             z = 1 + 0.12 * (prog if i % 2 == 0 else 1 - prog)
             cw, ch = W/z, H/z
@@ -203,20 +290,25 @@ def timings(wav, weights):
     cuts.append(dur)
     return [b - a for a, b in zip(cuts, cuts[1:])]
 
-def video(n, s):
-    lines = s["lines"]
+def video(n, s, out):
+    lines, r = s["lines"], s["recap"]
     question = f"आप बताओ। ए, {s['a']}। या बी, {s['b']}?"
-    # ek hi voiceover (free limit bachane ke liye)
-    speak(" ".join(lines) + " " + question, "voice.wav")
-    durs = timings("voice.wav", [len(x) for x in lines + [question]])
+    intro = []  # (bolne wala text, screen text, heading, scene, ghost, red)
+    if r:
+        said = {"A": "ए", "B": "बी"}
+        head = f"Agar {r['other']} chunte to…"
+        intro = [(f"अगर आप {said[r['other']]} चुनते, तो। {r['fate']} कहानी यहीं ख़त्म हो जाती।", r["fate_h"], head, "andar", True, True),
+                 (f"अच्छा हुआ, {said[r['choice']]} चुना गया।", f"Achha hua {r['choice']} chuna! Ab aage…", None, "darwaza", False, False)]
     scenes, ghosts = s.get("scenes", []), s.get("ghost", [])
-    shots = []
-    for i, line in enumerate(lines + [""]):
-        last = i == len(lines)
-        scene = scenes[i] if i < len(scenes) and scenes[i] in SCENES else SCENES[min(i, len(lines)-1) % 4]
-        shots.append({"dur": durs[i], "scene": scene, "ghost": last or (i < len(ghosts) and ghosts[i] is True),
-                      "text": overlay(s["title"], line, n, (s["a"], s["b"]) if last else None)})
-    render(shots, "voice.wav", "video.mp4")
+    body = [(line, s["hl"][i], None, scenes[i] if i < len(scenes) and scenes[i] in SCENES else SCENES[i % 4],
+             i < len(ghosts) and ghosts[i] is True, False) for i, line in enumerate(lines)]
+    parts = intro + body + [(question, "", None, body[-1][3], True, False)]
+    speak(" ".join(x[0] for x in parts), "voice.wav")
+    durs = timings("voice.wav", [len(x[0]) for x in parts])
+    shots = [{"dur": dur, "scene": scene, "ghost": ghost, "red": red,
+              "text": overlay(s["title"], screen, n, (s["a_h"], s["b_h"]) if i == len(parts)-1 else None, head)}
+             for i, (dur, (_, screen, head, scene, ghost, red)) in enumerate(zip(durs, parts))]
+    render(shots, "voice.wav", out)
 
 def post(url, caption):
     def call(path, **data):
@@ -226,17 +318,37 @@ def post(url, caption):
     cid = call(f"{IG_ID}/media", media_type="REELS", video_url=url, caption=caption)
     for _ in range(40):
         time.sleep(15)
-        st = requests.get(f"{IG}/{cid}", params={"fields": "status_code", "access_token": IG_TOKEN}, timeout=60).json()
+        st = requests.get(f"{IG}/{cid}", params={"fields": "status_code,status", "access_token": IG_TOKEN}, timeout=60).json()
         if st.get("status_code") == "FINISHED": return call(f"{IG_ID}/media_publish", creation_id=cid)
+        if st.get("status_code") == "ERROR": break
     raise SystemExit(f"Instagram processing fail: {st}")
 
 def save(state): json.dump(state, open("state.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
+def make():
+    state = load(); choice, votes = vote(state); n = state["part"] % 5 + 1
+    print(f"Votes: {votes}, chuna: {choice}")
+    drafts = []
+    for k, style in enumerate(STYLES, 1):
+        try:
+            s = story(state, choice, style); video(n, s, f"video{k}.mp4")
+            drafts.append({"id": k, "base": state["part"], "n": n, **{x: s[x] for x in ("title", "lines", "a", "b", "recap")}})
+        except Exception as e:  # ek draft fail ho to baaki bante rahen
+            print(f"Draft {k} fail: {e}")
+    if not drafts: raise SystemExit("Ek bhi draft nahi bana (Gemini limit check karo)")
+    json.dump(drafts, open("drafts.json", "w", encoding="utf-8"), ensure_ascii=False)
+
+def publish(pick, url):
+    state = load()
+    d = next(x for x in json.load(open("drafts.json", encoding="utf-8")) if x["id"] == pick)
+    if d["base"] != state["part"]: raise SystemExit("Ye draft purana hai (is part ki video already upload ho chuki). Naye banao.")
+    caption = f"{d['title']} - Part {d['n']}\nA ya B? Comment karo!\n#horrorstory #hindikahani (AI se bani)"
+    state["media_id"] = post(url, caption)
+    state.update(part=state["part"] + 1, a=d["a"], b=d["b"],
+                 history=(state["history"] + [" ".join(d["lines"])])[-5:],
+                 titles=(state.get("titles", []) + [d["title"]])[-30:])
+    save(state)
+
 if __name__ == "__main__":
-    import sys
-    if sys.argv[1] == "make":
-        state = load(); n, s = story(state, vote(state)); video(n, s)
-        state["part"] += 1; state["history"] = (state["history"] + [" ".join(s["lines"])])[-5:]; save(state)
-        open("caption.txt", "w", encoding="utf-8").write(f"{s['title']} - Part {n}\nA ya B? Comment karo!\n#horrorstory #hindikahani (AI se bani)")
-    else:
-        state = load(); state["media_id"] = post(sys.argv[2], open("caption.txt", encoding="utf-8").read()); save(state)
+    if sys.argv[1] == "make": make()
+    else: publish(int(sys.argv[2]), sys.argv[3])

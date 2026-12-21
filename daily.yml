@@ -1,0 +1,42 @@
+name: Horror reel
+on:
+  schedule:
+    - cron: "30 3 * * *"   # roz subah 9:00 IST par 3 draft
+  workflow_dispatch:
+    inputs:
+      action: {description: "make ya post", default: make}
+      tag: {description: "draft release tag", default: ""}
+      pick: {description: "1, 2 ya 3", default: "1"}
+permissions:
+  contents: write
+concurrency: reel
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      ACTION: ${{ inputs.action || 'make' }}
+      TAG: ${{ inputs.tag }}
+      PICK: ${{ inputs.pick }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+          pip install requests pillow
+      - name: 3 videos ban rahi hain
+        if: env.ACTION == 'make'
+        run: |
+          python bot.py make
+          gh release create "draft-${{ github.run_id }}" video*.mp4 drafts.json --title "Drafts" --notes-file drafts.json
+      - name: Instagram par upload
+        if: env.ACTION == 'post'
+        run: |
+          gh release download "$TAG" -p drafts.json
+          python bot.py post "$PICK" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/video$PICK.mp4"
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -f state.json && git commit -m "state update" && git push
