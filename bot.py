@@ -35,6 +35,8 @@ from asset_resolver import (
     resolve_background,
     select_story_from_bank,
 )
+import cinematic
+from sound_design import build_soundtrack
 from captions import build_caption_track, has_devanagari, sanitize_hinglish, save_caption_bundle
 from character_config import (
     AB_CARD_H,
@@ -938,115 +940,9 @@ def _make_grain_overlay() -> Image.Image:
 
 
 def _build_timeline_audio(shots: list[dict], out_wav: str) -> list[float]:
-    """Mixes ONLY Sudip's spoken dialogue clips at exact beat windows + realistic SFX beds.
-
-    Non-speaking beats remain narration-free with knock, doorbell, WhatsApp ring, heartbeat,
-    footsteps, voice-note glitch, room tone, and sting SFX.
-    """
-    total = max(TARGET_MIN_SECONDS, sum(float(s["dur"]) for s in shots))
-    inputs: list[str] = [
-        "-f", "lavfi", "-t", f"{total:.2f}", "-i", "anoisesrc=color=brown:amplitude=0.08",  # 0: room tone
-        "-f", "lavfi", "-t", f"{total:.2f}", "-i", "sine=frequency=50",                      # 1: subtle sub drone
-    ]
-    filter_parts: list[str] = [
-        "[0:a]lowpass=f=380,highpass=f=55,volume=0.32[rt];",
-        "[1:a]lowpass=f=85,tremolo=f=0.9:d=0.6,volume=0.18[sub];",
-    ]
-    sfx_labels = ["[rt]", "[sub]"]
-    vox_labels: list[str] = []
-    idx = 2
-    cursor = 0.0
-
-    for shot in shots:
-        dur = float(shot["dur"])
-        sfx = normalize_sfx(shot.get("sfx", "room_tone"))
-        delay_ms = int(cursor * 1000)
-
-        if sfx == "knock":
-            for off in (0.35, 0.72):
-                inputs += ["-f", "lavfi", "-t", "0.14", "-i", "anoisesrc=color=pink:amplitude=0.9"]
-                filter_parts.append(
-                    f"[{idx}:a]bandpass=f=240:width_type=h:w=180,afade=t=out:st=0.01:d=0.12,"
-                    f"adelay={int((cursor + off) * 1000)}:all=1,volume=1.15[s{idx}];"
-                )
-                sfx_labels.append(f"[s{idx}]")
-                idx += 1
-        elif sfx == "doorbell":
-            for off, freq in ((0.25, 784), (0.62, 659)):
-                inputs += ["-f", "lavfi", "-t", "0.45", "-i", f"sine=frequency={freq}"]
-                filter_parts.append(
-                    f"[{idx}:a]volume=0.14,afade=t=out:st=0.06:d=0.38,adelay={int((cursor + off) * 1000)}:all=1[s{idx}];"
-                )
-                sfx_labels.append(f"[s{idx}]")
-                idx += 1
-        elif sfx == "whatsapp_ring":
-            for off in (0.2, 0.85):
-                inputs += ["-f", "lavfi", "-t", "0.28", "-i", "sine=frequency=1046"]
-                filter_parts.append(
-                    f"[{idx}:a]volume=0.09,tremolo=f=12:d=0.8,afade=t=out:st=0.08:d=0.20,adelay={int((cursor + off) * 1000)}:all=1[s{idx}];"
-                )
-                sfx_labels.append(f"[s{idx}]")
-                idx += 1
-        elif sfx == "voice_note_glitch":
-            inputs += ["-f", "lavfi", "-t", "0.26", "-i", "sine=frequency=1280"]
-            filter_parts.append(
-                f"[{idx}:a]volume=0.06,afade=t=out:st=0.02:d=0.22,adelay={delay_ms + 300}:all=1[s{idx}];"
-            )
-            sfx_labels.append(f"[s{idx}]")
-            idx += 1
-        elif sfx == "heartbeat":
-            for beat_off in range(0, max(1, int(dur)), 1):
-                inputs += ["-f", "lavfi", "-t", "0.22", "-i", "sine=frequency=58"]
-                filter_parts.append(
-                    f"[{idx}:a]volume=0.36,afade=t=out:st=0.03:d=0.18,adelay={int((cursor + beat_off + 0.1) * 1000)}:all=1[s{idx}];"
-                )
-                sfx_labels.append(f"[s{idx}]")
-                idx += 1
-        elif sfx == "footsteps":
-            for step_off in (0.5, 1.35, 2.2):
-                if step_off < dur - 0.3:
-                    inputs += ["-f", "lavfi", "-t", "0.10", "-i", "anoisesrc=color=brown:amplitude=0.7"]
-                    filter_parts.append(
-                        f"[{idx}:a]lowpass=f=320,afade=t=out:st=0.01:d=0.09,adelay={int((cursor + step_off) * 1000)}:all=1,volume=0.65[s{idx}];"
-                    )
-                    sfx_labels.append(f"[s{idx}]")
-                    idx += 1
-        elif sfx in ("lock_rattle", "sting"):
-            freq = 92 if sfx == "sting" else 420
-            amp = "0.42" if sfx == "sting" else "0.16"
-            inputs += ["-f", "lavfi", "-t", "1.4", "-i", f"sine=frequency={freq}"]
-            filter_parts.append(
-                f"[{idx}:a]volume={amp},afade=t=out:st=0.12:d=1.25,adelay={delay_ms + 200}:all=1[s{idx}];"
-            )
-            sfx_labels.append(f"[s{idx}]")
-            idx += 1
-
-        # Add Sudip's dialogue clip ONLY when this beat has speaking=True
-        v_path = shot.get("voice_clip")
-        if v_path and os.path.exists(v_path):
-            v_delay = int((cursor + float(shot.get("voice_offset", 0.25))) * 1000)
-            inputs += ["-i", v_path]
-            filter_parts.append(f"[{idx}:a]adelay={v_delay}:all=1,volume=1.05[v{idx}];")
-            vox_labels.append(f"[v{idx}]")
-            idx += 1
-
-        cursor += dur
-
-    filter_parts.append(f"{''.join(sfx_labels)}amix=inputs={len(sfx_labels)}:duration=longest:normalize=0[sfx_raw];")
-    if vox_labels:
-        filter_parts.append(f"{''.join(vox_labels)}amix=inputs={len(vox_labels)}:duration=longest:normalize=0,asplit=2[vox_m][vox_raw];")
-        filter_parts.append(f"[vox_raw]apad=whole_dur={total:.2f}[vox_sc];")  # keep SFX alive after last line
-        filter_parts.append("[sfx_raw][vox_sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=240[sfx_d];")
-        filter_parts.append("[vox_m][sfx_d]amix=inputs=2:duration=longest:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
-    else:
-        filter_parts.append("[sfx_raw]loudnorm=I=-14:TP=-1.5:LRA=11[a]")
-
-    run([
-        "ffmpeg", "-v", "error", "-y",
-        *inputs,
-        "-filter_complex", "".join(filter_parts),
-        "-map", "[a]", "-ar", "48000", "-ac", "1", "-t", f"{total:.2f}", out_wav,
-    ])
+    """Build voice + horror sound bed, then return the lip-sync curve."""
+    build_soundtrack(shots, out_wav)
+    total = sum(float(s["dur"]) for s in shots)
 
     # Build lip-sync energy curve: STRICTLY 0 outside Sudip's actual dialogue windows!
     levels = loudness(out_wav)
@@ -1082,6 +978,7 @@ def render(shots: list[dict], voice: str, out: str, caption_cues: list[dict] | N
     )
 
     grain = _make_grain_overlay()
+    cinema = cinematic.supported(shots)
     rnd = random.Random(7)
     n = 0
     end = 0.0
@@ -1100,6 +997,23 @@ def render(shots: list[dict], voice: str, out: str, caption_cues: list[dict] | N
             global_t = n / FPS
             t = (n - first) / FPS
             prog = min(1.0, t / max(0.01, float(shot["dur"])))
+            if cinema:
+                level = levels[n] if (n < len(levels) and shot.get("speaking")) else 0.0
+                img = cinematic.draw_frame(shot, t, n, level, FONT)
+                img.paste(shot["text"], (0, 0), shot["text"])
+                if shot.get("is_options"):
+                    cinematic.draw_cta(img, FONT)
+                elif cue:
+                    for phrase in cue.get("phrases", []):
+                        if phrase["start"] <= global_t <= phrase["end"]:
+                            words = [w["word"] for w in phrase["words"]]
+                            act_idx = next((k for k, w in enumerate(phrase["words"]) if w["start"] <= global_t <= w["end"]), 0)
+                            _draw_word_highlight_bar(img, words, act_idx, y_center=1500)
+                            break
+                if ff.stdin:
+                    ff.stdin.write(img.tobytes())
+                n += 1
+                continue
             img = bg.copy()
             d = ImageDraw.Draw(img, "RGBA")
 
@@ -1196,7 +1110,11 @@ def timings(wav: str, weights: list[int]) -> list[float]:
 
 def narration_for(beat: dict[str, Any]) -> tuple[str, str]:
     """Return (text, role) for a silent beat. Empty text means no voice."""
-    if beat.get("speaking") or beat.get("phase") == "decision":
+    if beat.get("speaking"):
+        return "", "narrator"
+    if beat.get("narration"):
+        return str(beat["narration"]).strip(), str(beat.get("voice") or "narrator")
+    if beat.get("phase") == "decision":
         return "", "narrator"
     caption = str(beat.get("caption_h") or "")
     role = "narrator"
@@ -1279,7 +1197,8 @@ def video(
         temp_clips.append(clip_path)
 
     raw_beats = apply_earbud_state_machine(raw_beats)
-    raw_beats = clamp_beat_durations(raw_beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
+    if not s.get("tight"):
+        raw_beats = clamp_beat_durations(raw_beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
 
     master_wav = f"master_{variant + 1}.wav"
     lip_levels = _build_timeline_audio(raw_beats, master_wav)
@@ -1360,6 +1279,11 @@ def video(
             font_path=FONT,
             sudip_img=sudip(act >= 2, False, 0, variant=variant, earbuds_on=(raw_beats[0]["earbuds"] != "removed")) if act < 3 else None,
         )
+
+    if thumb_out and cinematic.supported(shots):
+        cover = cinematic.draw_frame(dict(shots[0], sfx=""), 1.0, 10, 0.0, FONT)
+        cover.paste(shots[0]["text"], (0, 0), shots[0]["text"])
+        cover.save(thumb_out, quality=92)
 
     for cp in temp_clips:
         try:
@@ -1452,6 +1376,7 @@ def story_from_bank(
                 "asset_tier": res["tier"],
                 "who": normalize_who(b.get("who")),
                 "narration": str(b.get("narration") or "").strip(),
+                "voice": str(b.get("voice") or ""),
                 "sfx": normalize_sfx(b.get("sfx"), "room_tone"),
                 "earbuds": str(b.get("earbuds") or "on"),
                 "ph": sanitize_hinglish(b.get("caption_h"), "")[:90] if scene_key in ("phone", "cctv") else "",
@@ -1460,9 +1385,12 @@ def story_from_bank(
         )
 
     beats = apply_earbud_state_machine(beats)
-    beats = clamp_beat_durations(beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
+    tight = bank_story.get("pace") == "tight"
+    if not tight:
+        beats = clamp_beat_durations(beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
 
     return {
+        "tight": tight,
         "story_id": bank_story["id"],
         "title": bank_story["title"],
         "hook_h": sanitize_hinglish(bank_story.get("hook_h"), beats[0]["caption_h"][:54]),

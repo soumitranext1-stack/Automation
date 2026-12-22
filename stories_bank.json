@@ -10,7 +10,7 @@
       "title": "Flat 304 Knock",
       "category": "apartment",
       "setting": "3rd-floor rented 1BHK corridor, 2:14 AM",
-      "target_duration_sec": 120,
+      "target_duration_sec": 70,
       "location_tags": [
         "room",
         "darwaza",
@@ -31,7 +31,7 @@
         "start": "02:14 AM",
         "end": "02:19 AM"
       },
-      "hook_h": "2:14 AM... do normal knock. Order app pe kuch tha hi nahi.",
+      "hook_h": "Darwaze ke bahar... meri hi awaaz thi.",
       "hook_line": "दो बजकर चौदह मिनट। दो नॉर्मल नॉक। लेकिन ऐप पर कोई ऑर्डर ही नहीं था।",
       "option_a": {
         "d": "दरवाज़ा मत खोलो",
@@ -40,116 +40,154 @@
         "losing_fate_d": "दरवाज़ा खोलते ही लाइट बंद हो गई और कोई अंदर खींच ले गया।"
       },
       "option_b": {
-        "d": "वॉइस नोट चलाओ",
-        "h": "Voice note chalao",
-        "losing_fate_h": "Voice note play hote hi speaker se uski apni hi breathing bahar se sync hui.",
-        "losing_fate_d": "वॉइस नोट चलते ही स्पीकर से उसकी अपनी सांसें बाहर से मैच हो गईं।"
+        "d": "पूरा वॉइस नोट सुनो",
+        "h": "Poora voice note suno"
       },
       "beats": [
         {
           "phase": "hook",
-          "dur": 5,
-          "scene": "room",
-          "who": "none",
+          "scene": "darwaza",
+          "who": "entity",
           "sfx": "knock",
+          "dur": 3,
+          "caption_h": "Darwaze ke bahar... meri hi awaaz thi.",
           "speaking": false,
           "earbuds": "on",
-          "caption_h": "2:14 AM. Flat 304 par do normal knock."
+          "narration": "दरवाज़े के बाहर... मेरी ही आवाज़ थी।",
+          "voice": "narrator"
         },
         {
-          "phase": "hook",
-          "dur": 8,
-          "scene": "phone",
+          "phase": "build",
+          "scene": "room",
           "who": "none",
-          "sfx": "room_tone",
-          "speaking": true,
-          "dialogue": "कोई ऑर्डर ही नहीं है... फिर बाहर कौन है?",
+          "sfx": "none",
+          "dur": 4,
+          "caption_h": "Raat ke do baje, main ghar par akela tha.",
+          "speaking": false,
           "earbuds": "on",
-          "caption_h": "Koi order hi nahi hai... phir bahar kaun hai?"
+          "narration": "रात के दो बजे, मैं घर पर अकेला था।",
+          "voice": "narrator"
         },
         {
-          "phase": "normal_stranger",
-          "dur": 12,
+          "phase": "build",
+          "scene": "darwaza",
+          "who": "none",
+          "sfx": "knock",
+          "dur": 4,
+          "caption_h": "Bhai, darwaza khol. Tera parcel aaya hai.",
+          "speaking": false,
+          "earbuds": "on",
+          "narration": "भाई, दरवाज़ा खोल। तेरा पार्सल आया है।",
+          "voice": "stranger"
+        },
+        {
+          "phase": "build",
+          "scene": "room",
+          "who": "none",
+          "sfx": "none",
+          "dur": 3,
+          "caption_h": "Parcel? Maine toh kuch mangaya hi nahi.",
+          "speaking": true,
+          "earbuds": "on",
+          "dialogue": "पार्सल? मैंने तो कुछ मंगाया ही नहीं।"
+        },
+        {
+          "phase": "suspense",
           "scene": "peephole",
           "who": "entity",
           "sfx": "footsteps",
+          "dur": 4,
+          "caption_h": "Peephole se dekha. Koi sir jhukaye khada tha.",
           "speaking": false,
           "earbuds": "on",
-          "caption_h": "Peephole mein aam padosi khada tha. Normal shirt, shaant chehra."
-        },
-        {
-          "phase": "normal_stranger",
-          "dur": 12,
-          "scene": "darwaza",
-          "who": "hand",
-          "sfx": "knock",
-          "speaking": false,
-          "earbuds": "on",
-          "caption_h": "Polite voice: Bhai gate khol, tera parcel niche gir gaya."
-        },
-        {
-          "phase": "normal_stranger",
-          "dur": 11,
-          "scene": "room",
-          "who": "none",
-          "sfx": "room_tone",
-          "speaking": true,
-          "dialogue": "मैंने तो दो दिन से कुछ मंगाया भी नहीं।",
-          "earbuds": "removed",
-          "caption_h": "Earbuds nikale: Maine 2 din se kuch mangaya hi nahi."
+          "narration": "पीपहोल से देखा। कोई सिर झुकाए खड़ा था।",
+          "voice": "narrator"
         },
         {
           "phase": "uncanny",
-          "dur": 14,
           "scene": "cctv",
           "who": "entity",
-          "sfx": "whatsapp_ring",
+          "sfx": "voice_note_glitch",
+          "dur": 5,
+          "caption_h": "Par CCTV mein corridor khaali tha... phir achanak nahi.",
           "speaking": false,
-          "earbuds": "removed",
-          "caption_h": "Corridor CCTV mein koi parcel nahi tha. Sirf woh khada tha."
+          "earbuds": "on",
+          "narration": "पर सीसीटीवी में कॉरिडोर खाली था... फिर अचानक नहीं।",
+          "voice": "narrator"
         },
         {
           "phase": "uncanny",
-          "dur": 14,
+          "scene": "phone",
+          "who": "none",
+          "sfx": "whatsapp_ring",
+          "dur": 4,
+          "caption_h": "Tabhi ek voice note aaya. Mere hi number se.",
+          "speaking": false,
+          "earbuds": "on",
+          "narration": "तभी एक वॉइस नोट आया। मेरे ही नंबर से।",
+          "voice": "narrator"
+        },
+        {
+          "phase": "uncanny",
           "scene": "phone",
           "who": "none",
           "sfx": "voice_note_glitch",
+          "dur": 4,
+          "caption_h": "Darwaza mat kholna. Woh main nahi hoon.",
           "speaking": false,
-          "earbuds": "removed",
-          "caption_h": "Unknown voice note: Uske peeche mere hi ceiling fan ki awaaz thi."
+          "earbuds": "on",
+          "narration": "दरवाज़ा मत खोलना। वो मैं नहीं हूँ।",
+          "voice": "stranger"
         },
         {
           "phase": "uncanny",
-          "dur": 14,
-          "scene": "peephole",
-          "who": "reflection",
-          "sfx": "heartbeat",
-          "speaking": false,
-          "earbuds": "removed",
-          "caption_h": "Clock 2:17 AM. Uski parchhayi tubelight ke opposite hil rahi thi."
-        },
-        {
-          "phase": "decision",
-          "dur": 14,
           "scene": "darwaza",
           "who": "entity",
+          "sfx": "lock_rattle",
+          "dur": 4,
+          "caption_h": "Sudip... khol na. Main bahar reh gaya hoon.",
+          "speaking": false,
+          "earbuds": "on",
+          "narration": "सुदीप... खोल ना। मैं बाहर रह गया हूँ।",
+          "voice": "stranger"
+        },
+        {
+          "phase": "uncanny",
+          "scene": "room",
+          "who": "none",
           "sfx": "heartbeat",
+          "dur": 3,
+          "caption_h": "Yeh... meri awaaz kaise?",
           "speaking": true,
-          "dialogue": "अब क्या करूं? ए या बी?",
-          "earbuds": "removed",
-          "caption_h": "A: Darwaza mat kholo | B: Voice note chalao"
+          "earbuds": "on",
+          "dialogue": "ये... मेरी आवाज़ कैसे?"
         },
         {
           "phase": "sting",
-          "dur": 16,
           "scene": "peephole",
           "who": "entity",
           "sfx": "sting",
+          "dur": 5,
+          "caption_h": "Usne sir uthaya... chehra mera tha.",
           "speaking": false,
-          "earbuds": "removed",
-          "caption_h": "REVEAL: Ashen skin. Milky-white eyes. Seedha peephole mein ghooma."
+          "earbuds": "on",
+          "narration": "उसने सिर उठाया... चेहरा मेरा था।",
+          "voice": "narrator"
+        },
+        {
+          "phase": "decision",
+          "scene": "darwaza",
+          "who": "none",
+          "sfx": "heartbeat",
+          "dur": 8,
+          "caption_h": "A: Darwaza mat kholo | B: Poora voice note suno",
+          "speaking": false,
+          "earbuds": "on",
+          "narration": "ऑप्शन ए, दरवाज़ा मत खोलो। ऑप्शन बी, पूरा वॉइस नोट सुनो। तुम क्या करोगे? कमेंट करो, और पार्ट दो के लिए फॉलो करो।",
+          "voice": "narrator"
         }
-      ]
+      ],
+      "pace": "tight"
     },
     {
       "id": "sk_02_nh48_petrol_pump",
