@@ -15,11 +15,13 @@ from __future__ import annotations
 import array
 import base64
 import datetime as dt
+import hashlib
 import json
 import math
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -79,6 +81,8 @@ KEY = os.environ.get("GEMINI_API_KEY", "")
 TEXT_MODEL = os.environ.get("TEXT_MODEL") or "gemini-3.8-flash"
 TTS_MODEL = os.environ.get("TTS_MODEL") or "gemini-3.8-flash-tts"
 TTS_FALLBACK_MODEL = os.environ.get("TTS_FALLBACK_MODEL") or "gemini-3.8-flash-lite-tts"
+TTS_CACHE_DIR = os.environ.get("TTS_CACHE_DIR") or ".tts_cache"
+MAX_TTS_CALLS = max(1, int(os.environ.get("MAX_TTS_CALLS") or 8))
 IG_ID, IG_TOKEN = os.environ.get("IG_USER_ID"), os.environ.get("IG_TOKEN")
 IG = "https://graph.instagram.com/v25.0"
 
@@ -374,23 +378,85 @@ def _probe_duration(path: str) -> float:
     )
 
 
-def speak(text: str, out: str, role: str = "sudip") -> None:
-    """Synthesize one spoken line with a voice picked by role (sudip, narrator, stranger)."""
-    voice_name, style = {
-        "sudip": (
-            "Charon",
-            "Sudip, early-20s Indian male speaking softly to himself late at night inside a quiet flat, "
-            "natural conversational Hindi, restrained tension, NOT a dramatic documentary narrator",
-        ),
-        "narrator": (
-            "Algenib",
-            "Low, calm Hindi horror storyteller, slow pace, clear diction, quiet suspense, no shouting",
-        ),
-        "stranger": (
-            "Iapetus",
-            "Ordinary Indian man talking politely from outside a closed door, casual Hindi, slightly too calm",
-        ),
-    }[role]
+_TTS_VOICES: dict[str, tuple[str, str]] = {
+    "sudip": (
+        "Charon",
+        "Sudip, early-20s Indian male speaking softly to himself late at night inside a quiet flat, "
+        "natural conversational Hindi, restrained tension, NOT a dramatic documentary narrator",
+    ),
+    "narrator": (
+        "Algenib",
+        "Low, calm Hindi horror storyteller, slow pace, clear diction, quiet suspense, no shouting",
+    ),
+    "stranger": (
+        "Iapetus",
+        "Ordinary Indian man talking politely from outside a closed door, casual Hindi, slightly too calm",
+    ),
+}
+
+
+def _tts_models() -> tuple[str, ...]:
+    """Return ordered unique TTS model names (primary, then fallback)."""
+    seen: list[str] = []
+    for name in (TTS_MODEL, TTS_FALLBACK_MODEL):
+        clean = (name or "").strip()
+        if clean and clean not in seen:
+            seen.append(clean)
+    return tuple(seen)
+
+
+def _tts_voice_for(role: str) -> tuple[str, str]:
+    return _TTS_VOICES[role]
+
+
+def _tts_cache_key(text: str, voice_name: str, style: str, model_name: str) -> str:
+    """Hash text + voice + style + TTS model name into a stable SHA-256 cache key."""
+    payload = json.dumps(
+        {
+            "text": text,
+            "voice": voice_name,
+            "style": style,
+            "model": model_name,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _tts_cache_path(text: str, voice_name: str, style: str, model_name: str) -> str:
+    key = _tts_cache_key(text, voice_name, style, model_name)
+    return os.path.join(TTS_CACHE_DIR, f"{key}.wav")
+
+
+def _find_cached_tts(text: str, role: str) -> tuple[str, str] | None:
+    """Return (model_name, cache_path) if any configured TTS model has a valid cached WAV."""
+    voice_name, style = _tts_voice_for(role)
+    for model_name in _tts_models():
+        path = _tts_cache_path(text, voice_name, style, model_name)
+        if os.path.isfile(path) and os.path.getsize(path) > 0:
+            return model_name, path
+    return None
+
+
+def speak(text: str, out: str, role: str = "sudip", budget: dict[str, Any] | None = None) -> bool:
+    """Synthesize one spoken line with hash caching (text+voice+style+model).
+
+    Returns True if a live TTS API call was used, or False if served from cache.
+    """
+    voice_name, style = _tts_voice_for(role)
+    cached = _find_cached_tts(text, role)
+    if cached is not None:
+        cached_model, cached_path = cached
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        shutil.copyfile(cached_path, out)
+        if budget is not None:
+            budget["hits"] = int(budget.get("hits", 0)) + 1
+        key_short = os.path.basename(cached_path)[:12]
+        print(f"[TTS CACHE HIT] role={role} model={cached_model} key={key_short}")
+        return False
+
     body = {
         "contents": [
             {
@@ -408,25 +474,55 @@ def speak(text: str, out: str, role: str = "sudip") -> None:
         },
     }
 
+    os.makedirs(TTS_CACHE_DIR, exist_ok=True)
     last_err: Exception | None = None
-    for model_name in (TTS_MODEL, TTS_FALLBACK_MODEL):
+    for model_name in _tts_models():
+        if budget is not None:
+            used = int(budget.get("used", 0))
+            limit = int(budget.get("limit", MAX_TTS_CALLS))
+            if used >= limit:
+                msg = (
+                    f"TTS limit reached ({used}/{limit} calls) before synthesizing "
+                    f"role={role} model={model_name}: {text[:40]!r}"
+                )
+                budget.setdefault("skipped", []).append(msg)
+                print(f"[TTS LIMIT BLOCKED] {msg}")
+                raise RuntimeError(msg)
+            budget["used"] = used + 1
+
+        cache_path = _tts_cache_path(text, voice_name, style, model_name)
+        key_short = os.path.basename(cache_path)[:12]
+        raw_path = os.path.join(TTS_CACHE_DIR, f".raw_{key_short}.bin")
+        tmp_wav = os.path.join(TTS_CACHE_DIR, f".tmp_{key_short}.wav")
         try:
+            used_info = f" used={budget['used']}/{budget['limit']}" if budget is not None else ""
+            print(f"[TTS API CALL]{used_info} role={role} model={model_name} key={key_short}")
             d = gemini(model_name, body)["inlineData"]
-            with open("raw.bin", "wb") as fh:
+            with open(raw_path, "wb") as fh:
                 fh.write(base64.b64decode(d["data"]))
             mime = (d.get("mimeType") or "").lower()
             fmt = ["-f", "s16le", "-ar", "24000", "-ac", "1"] if ("l16" in mime or "pcm" in mime) else []
             run(
                 [
-                    "ffmpeg", "-y", *fmt, "-i", "raw.bin",
+                    "ffmpeg", "-y", *fmt, "-i", raw_path,
                     "-af", "highpass=f=90,acompressor=threshold=-20dB:ratio=2.4:attack=12:release=120,alimiter=limit=0.92",
-                    "-ar", "48000", "-ac", "1", out,
+                    "-ar", "48000", "-ac", "1", tmp_wav,
                 ]
             )
-            return
+            os.replace(tmp_wav, cache_path)
+            os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+            shutil.copyfile(cache_path, out)
+            return True
         except Exception as exc:
             last_err = exc
             print(f"TTS fallback triggered ({model_name}): {exc}")
+        finally:
+            for tmp_file in (raw_path, tmp_wav):
+                try:
+                    if os.path.exists(tmp_file):
+                        os.remove(tmp_file)
+                except OSError:
+                    pass
 
     raise RuntimeError(f"TTS dono models par fail hua: {last_err}")
 
@@ -1164,134 +1260,184 @@ def video(
         insert_idx = 1 if len(raw_beats) >= 1 else 0
         raw_beats.insert(insert_idx, recap_beat)
 
-    # Synthesize individual TTS clips ONLY when speaking=True (zero constant narrator!)
-    temp_clips: list[str] = []
+    # Plan all TTS clips first so we never burn quota on an incomplete video.
+    tts_plan: list[tuple[int, str, str, bool]] = []
     for bi, beat in enumerate(raw_beats):
         beat["voice_clip"] = None
         beat["voice_dur"] = 0.0
         beat["voice_offset"] = 0.25
         if beat.get("speaking") and beat.get("dialogue"):
-            clip_path = f"vox_{variant + 1}_{bi}.wav"
-            speak(beat["dialogue"], clip_path)
-            vd = _probe_duration(clip_path)
-            beat["voice_clip"] = clip_path
-            beat["voice_dur"] = vd
-            beat["dur"] = max(float(beat.get("dur", 4.5)), vd + 0.75)
-            temp_clips.append(clip_path)
+            tts_plan.append((bi, str(beat["dialogue"]).strip(), "sudip", True))
             continue
-
         text, role_name = narration_for(beat)
         if not text or os.environ.get("NARRATOR", "1") == "0":
             continue
-        clip_path = f"vox_{variant + 1}_{bi}.wav"
-        try:
-            speak(text, clip_path, role=role_name)
-        except RuntimeError as exc:
-            print(f"Narrator skipped for beat {bi + 1}: {exc}")
-            continue
-        vd = _probe_duration(clip_path)
-        offset = 1.2 if beat.get("sfx") in ("knock", "doorbell", "sting") else 0.3
-        beat["voice_clip"] = clip_path
-        beat["voice_dur"] = vd
-        beat["voice_offset"] = offset
-        beat["dur"] = max(float(beat.get("dur", 4.5)), vd + offset + 0.5)
-        temp_clips.append(clip_path)
+        tts_plan.append((bi, text, role_name, False))
 
-    raw_beats = apply_earbud_state_machine(raw_beats)
-    if not s.get("tight"):
-        raw_beats = clamp_beat_durations(raw_beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
+    uncached_plan = [item for item in tts_plan if _find_cached_tts(item[1], item[2]) is None]
+    cached_count = len(tts_plan) - len(uncached_plan)
+    print(
+        f"[TTS PLAN] total={len(tts_plan)} cached={cached_count} "
+        f"uncached={len(uncached_plan)} limit={MAX_TTS_CALLS}"
+    )
+    if len(uncached_plan) > MAX_TTS_CALLS:
+        skipped_desc = ", ".join(
+            f"beat {bi + 1} ({role_name}: {txt[:28]!r})"
+            for bi, txt, role_name, _ in uncached_plan[MAX_TTS_CALLS:]
+        )
+        raise RuntimeError(
+            f"[TTS ABORTED] Incomplete video prevented: needs {len(uncached_plan)} uncached TTS calls "
+            f"(total={len(tts_plan)}, cached={cached_count}), which exceeds the per-video limit of "
+            f"{MAX_TTS_CALLS}. Would skip: {skipped_desc}"
+        )
 
+    tts_budget: dict[str, Any] = {
+        "used": 0,
+        "limit": MAX_TTS_CALLS,
+        "hits": 0,
+        "skipped": [],
+    }
+    temp_clips: list[str] = []
     master_wav = f"master_{variant + 1}.wav"
-    lip_levels = _build_timeline_audio(raw_beats, master_wav)
+    try:
+        for bi, text, role_name, is_dialogue in tts_plan:
+            beat = raw_beats[bi]
+            clip_path = f"vox_{variant + 1}_{bi}.wav"
+            try:
+                speak(text, clip_path, role=role_name, budget=tts_budget)
+            except RuntimeError as exc:
+                kind = "dialogue" if is_dialogue else "narration"
+                err_msg = (
+                    f"[TTS ABORTED] Incomplete video prevented: {kind} failed/skipped at "
+                    f"beat {bi + 1} (role={role_name}, used={tts_budget['used']}/{tts_budget['limit']}): {exc}"
+                )
+                print(err_msg)
+                raise RuntimeError(err_msg) from exc
+            vd = _probe_duration(clip_path)
+            if is_dialogue:
+                beat["voice_clip"] = clip_path
+                beat["voice_dur"] = vd
+                beat["dur"] = max(float(beat.get("dur", 4.5)), vd + 0.75)
+            else:
+                offset = 1.2 if beat.get("sfx") in ("knock", "doorbell", "sting") else 0.3
+                beat["voice_clip"] = clip_path
+                beat["voice_dur"] = vd
+                beat["voice_offset"] = offset
+                beat["dur"] = max(float(beat.get("dur", 4.5)), vd + offset + 0.5)
+            temp_clips.append(clip_path)
 
-    cursor = 0.0
-    caption_segments = []
-    shots = []
-    for i, beat in enumerate(raw_beats):
-        is_options = beat.get("phase") == "decision"
-        dur = float(beat["dur"])
-        has_voice = float(beat.get("voice_dur", 0.0)) > 0
-        cap_start = cursor + float(beat.get("voice_offset", 0.25)) if has_voice else cursor + 0.15
-        cap_end = (cap_start + float(beat["voice_dur"])) if has_voice else cursor + dur - 0.15
-        caption_segments.append(
-            {
-                "start": cursor,
-                "end": cursor + dur,
-                "cap_start": cap_start,
-                "cap_end": cap_end,
-                "dur": dur,
-                "screen_text": beat["caption_h"],
-                "phase": beat.get("phase", "scene"),
-                "sfx": beat.get("sfx", "room_tone"),
-                "speaking": bool(beat.get("speaking", False)),
-                "earbuds": beat.get("earbuds", "on"),
-                "scene": beat["scene"],
-                "is_recap": bool(beat.get("red", False)),
-                "is_options": is_options,
-            }
+        if tts_budget["skipped"]:
+            raise RuntimeError(
+                f"[TTS ABORTED] Incomplete video prevented; skipped items: {tts_budget['skipped']}"
+            )
+
+        raw_beats = apply_earbud_state_machine(raw_beats)
+        if not s.get("tight"):
+            raw_beats = clamp_beat_durations(raw_beats, TARGET_MIN_SECONDS, TARGET_MAX_SECONDS)
+
+        lip_levels = _build_timeline_audio(raw_beats, master_wav)
+
+        cursor = 0.0
+        caption_segments = []
+        shots = []
+        for i, beat in enumerate(raw_beats):
+            is_options = beat.get("phase") == "decision"
+            dur = float(beat["dur"])
+            has_voice = float(beat.get("voice_dur", 0.0)) > 0
+            cap_start = cursor + float(beat.get("voice_offset", 0.25)) if has_voice else cursor + 0.15
+            cap_end = (cap_start + float(beat["voice_dur"])) if has_voice else cursor + dur - 0.15
+            caption_segments.append(
+                {
+                    "start": cursor,
+                    "end": cursor + dur,
+                    "cap_start": cap_start,
+                    "cap_end": cap_end,
+                    "dur": dur,
+                    "screen_text": beat["caption_h"],
+                    "phase": beat.get("phase", "scene"),
+                    "sfx": beat.get("sfx", "room_tone"),
+                    "speaking": bool(beat.get("speaking", False)),
+                    "earbuds": beat.get("earbuds", "on"),
+                    "scene": beat["scene"],
+                    "is_recap": bool(beat.get("red", False)),
+                    "is_options": is_options,
+                }
+            )
+            shots.append(
+                {
+                    "dur": dur,
+                    "phase": beat.get("phase", "scene"),
+                    "scene": beat["scene"],
+                    "who": beat["who"],
+                    "sfx": beat.get("sfx", "room_tone"),
+                    "speaking": bool(beat.get("speaking", False)),
+                    "voice_clip": beat.get("voice_clip"),
+                    "voice_dur": float(beat.get("voice_dur", 0.0)),
+                    "voice_offset": float(beat.get("voice_offset", 0.25)),
+                    "earbuds": beat.get("earbuds", "on"),
+                    "red": bool(beat.get("red", False)),
+                    "ph": beat.get("ph", ""),
+                    "role": role,
+                    "act": act,
+                    "variant": variant,
+                    "is_options": is_options,
+                    "ts": f"02:{14 + (i // 2):02d}:{(9 + i * 7 + variant * 11) % 60:02d} AM",
+                    "text": overlay(
+                        s["title"],
+                        beat["caption_h"],
+                        n,
+                        (s["a_h"], s["b_h"]) if is_options else None,
+                        beat.get("head"),
+                        act=act,
+                        smart_note=beat.get("smart_note"),
+                    ),
+                }
+            )
+            cursor += dur
+
+        caption_track = build_caption_track(caption_segments, s["title"], n, (s["a_h"], s["b_h"]))
+        if caption_out:
+            srt_path = re.sub(r"\.json$", ".srt", caption_out)
+            save_caption_bundle(caption_track, caption_out, srt_path)
+
+        render(shots, master_wav, out, caption_cues=caption_track["cues"], lip_levels=lip_levels)
+
+        if thumb_out:
+            generate_thumbnail(
+                out_path=thumb_out,
+                title=s["title"],
+                part_num=n,
+                act=act,
+                hook_text=s.get("hook_h") or s["title"],
+                timestamp=f"02:{14 + variant:02d}:09 AM",
+                font_path=FONT,
+                sudip_img=sudip(act >= 2, False, 0, variant=variant, earbuds_on=(raw_beats[0]["earbuds"] != "removed")) if act < 3 else None,
+            )
+
+        if thumb_out and cinematic.supported(shots):
+            cover = cinematic.draw_frame(dict(shots[0], sfx=""), 1.0, 10, 0.0, FONT)
+            cover.paste(shots[0]["text"], (0, 0), shots[0]["text"])
+            cover.save(thumb_out, quality=92)
+
+        s["tts_stats"] = {
+            "total": len(tts_plan),
+            "cached": tts_budget["hits"],
+            "api_calls": tts_budget["used"],
+            "limit": MAX_TTS_CALLS,
+            "complete": True,
+        }
+        print(
+            f"[TTS SUMMARY] total={len(tts_plan)} cached={tts_budget['hits']} "
+            f"api_calls={tts_budget['used']}/{MAX_TTS_CALLS} complete=True"
         )
-        shots.append(
-            {
-                "dur": dur,
-                "phase": beat.get("phase", "scene"),
-                "scene": beat["scene"],
-                "who": beat["who"],
-                "sfx": beat.get("sfx", "room_tone"),
-                "speaking": bool(beat.get("speaking", False)),
-                "voice_clip": beat.get("voice_clip"),
-                "voice_dur": float(beat.get("voice_dur", 0.0)),
-                "voice_offset": float(beat.get("voice_offset", 0.25)),
-                "earbuds": beat.get("earbuds", "on"),
-                "red": bool(beat.get("red", False)),
-                "ph": beat.get("ph", ""),
-                "role": role,
-                "act": act,
-                "variant": variant,
-                "is_options": is_options,
-                "ts": f"02:{14 + (i // 2):02d}:{(9 + i * 7 + variant * 11) % 60:02d} AM",
-                "text": overlay(
-                    s["title"],
-                    beat["caption_h"],
-                    n,
-                    (s["a_h"], s["b_h"]) if is_options else None,
-                    beat.get("head"),
-                    act=act,
-                    smart_note=beat.get("smart_note"),
-                ),
-            }
-        )
-        cursor += dur
-
-    caption_track = build_caption_track(caption_segments, s["title"], n, (s["a_h"], s["b_h"]))
-    if caption_out:
-        srt_path = re.sub(r"\.json$", ".srt", caption_out)
-        save_caption_bundle(caption_track, caption_out, srt_path)
-
-    render(shots, master_wav, out, caption_cues=caption_track["cues"], lip_levels=lip_levels)
-
-    if thumb_out:
-        generate_thumbnail(
-            out_path=thumb_out,
-            title=s["title"],
-            part_num=n,
-            act=act,
-            hook_text=s.get("hook_h") or s["title"],
-            timestamp=f"02:{14 + variant:02d}:09 AM",
-            font_path=FONT,
-            sudip_img=sudip(act >= 2, False, 0, variant=variant, earbuds_on=(raw_beats[0]["earbuds"] != "removed")) if act < 3 else None,
-        )
-
-    if thumb_out and cinematic.supported(shots):
-        cover = cinematic.draw_frame(dict(shots[0], sfx=""), 1.0, 10, 0.0, FONT)
-        cover.paste(shots[0]["text"], (0, 0), shots[0]["text"])
-        cover.save(thumb_out, quality=92)
-
-    for cp in temp_clips:
-        try:
-            os.remove(cp)
-        except OSError:
-            pass
-    return caption_track
+        return caption_track
+    finally:
+        for cp in [*temp_clips, master_wav]:
+            try:
+                if os.path.exists(cp):
+                    os.remove(cp)
+            except OSError:
+                pass
 
 
 def post(url: str, caption: str, cover_url: str | None = None) -> str:
@@ -1481,6 +1627,7 @@ def make(part: int = 0, count: int = 3, story_id: str = "") -> None:
             "thumb_file": thumb_file,
             "captions_file": captions_file,
             "duration": caption_track["duration"],
+            "tts_stats": s.get("tts_stats"),
             "votes": state.get("last_votes"),
             "generated_at": _iso_now(),
         }
@@ -1519,6 +1666,8 @@ def publish(pick: int, url: str, platform: str = "instagram", thumb_url: str | N
     d = next(x for x in drafts if int(x["id"]) == int(pick))
     if d["base"] != state["part"]:
         raise SystemExit("Ye draft purana ya test wala hai. Naya draft banao.")
+    if d.get("tts_incomplete") or (isinstance(d.get("tts_stats"), dict) and not d["tts_stats"].get("complete", True)):
+        raise SystemExit("Ye draft adhoora hai (TTS incomplete/skipped). Publish roka gaya.")
 
     caption = d.get("post_caption") or _build_post_caption(d)
     plat = (platform or "instagram").strip().lower()
