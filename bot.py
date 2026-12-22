@@ -116,7 +116,8 @@ def gemini(model: str, body: dict[str, Any]) -> dict[str, Any]:
             last_text = r.text[:500]
             if r.ok:
                 return r.json()["candidates"][0]["content"]["parts"][0]
-            if r.status_code not in (429, 500, 503) or attempt == 3:
+            daily_limit = r.status_code == 429 and ("per day" in r.text or "PerDay" in r.text)
+            if daily_limit or r.status_code not in (429, 500, 503) or attempt == 3:
                 break
         except requests.RequestException as exc:
             last_status = 0
@@ -1110,7 +1111,7 @@ def timings(wav: str, weights: list[int]) -> list[float]:
 
 def narration_for(beat: dict[str, Any]) -> tuple[str, str]:
     """Return (text, role) for a silent beat. Empty text means no voice."""
-    if beat.get("speaking"):
+    if beat.get("speaking") or beat.get("voice") == "none":
         return "", "narrator"
     if beat.get("narration"):
         return str(beat["narration"]).strip(), str(beat.get("voice") or "narrator")

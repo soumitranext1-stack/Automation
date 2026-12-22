@@ -65,8 +65,8 @@
           "caption_h": "Raat ke do baje, main ghar par akela tha.",
           "speaking": false,
           "earbuds": "on",
-          "narration": "रात के दो बजे, मैं घर पर अकेला था।",
-          "voice": "narrator"
+          "narration": "",
+          "voice": "none"
         },
         {
           "phase": "build",
@@ -112,8 +112,8 @@
           "caption_h": "Par CCTV mein corridor khaali tha... phir achanak nahi.",
           "speaking": false,
           "earbuds": "on",
-          "narration": "पर सीसीटीवी में कॉरिडोर खाली था... फिर अचानक नहीं।",
-          "voice": "narrator"
+          "narration": "",
+          "voice": "none"
         },
         {
           "phase": "uncanny",
@@ -124,8 +124,8 @@
           "caption_h": "Tabhi ek voice note aaya. Mere hi number se.",
           "speaking": false,
           "earbuds": "on",
-          "narration": "तभी एक वॉइस नोट आया। मेरे ही नंबर से।",
-          "voice": "narrator"
+          "narration": "",
+          "voice": "none"
         },
         {
           "phase": "uncanny",
@@ -158,9 +158,10 @@
           "sfx": "heartbeat",
           "dur": 3,
           "caption_h": "Yeh... meri awaaz kaise?",
-          "speaking": true,
+          "speaking": false,
           "earbuds": "on",
-          "dialogue": "ये... मेरी आवाज़ कैसे?"
+          "voice": "none",
+          "narration": ""
         },
         {
           "phase": "sting",
