@@ -1,8 +1,9 @@
 name: Sudip Ki Raat Reel Automation
 
 on:
-  schedule:
-    - cron: "30 3 * * *" # Roz subah 9:00 AM IST par 3 drafts
+  # PAUSED during v6 upgrade — re-enable after all 3 flagship test videos are approved:
+  # schedule:
+  #   - cron: "30 3 * * *" # Roz subah 9:00 AM IST par 1 draft
   workflow_dispatch:
     inputs:
       action:
@@ -34,7 +35,7 @@ on:
         description: "Number of drafts to make (1-3)"
         required: false
         type: string
-        default: "3"
+        default: "1"
       platform:
         description: "Publish target (instagram, facebook, youtube, all)"
         required: false
@@ -96,7 +97,7 @@ jobs:
       TAG: ${{ inputs.tag }}
       PICK: ${{ inputs.pick || '1' }}
       PART: ${{ inputs.part || '0' }}
-      COUNT: ${{ inputs.count || '3' }}
+      COUNT: ${{ inputs.count || '1' }}
       PLATFORM: ${{ inputs.platform || 'instagram' }}
       KEEP_DRAFTS: ${{ inputs.keep_drafts || '3' }}
       DRY_RUN: ${{ inputs.dry_run || 'false' }}
@@ -124,7 +125,7 @@ jobs:
             gh release create "token-health-latest" token_status.json --title "Token Health Status" --notes-file token_status.json
           fi
 
-      - name: Generate 3 daily drafts
+      - name: Generate daily draft(s)
         if: env.ACTION == 'make'
         run: |
           python bot.py make "$PART" "$COUNT" "$STORY_ID"

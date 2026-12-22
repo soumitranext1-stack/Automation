@@ -1,0 +1,33 @@
+{
+  "character": "sudip",
+  "size": [
+    896,
+    1200
+  ],
+  "left_eye": [
+    365,
+    336,
+    411,
+    356
+  ],
+  "right_eye": [
+    491,
+    335,
+    539,
+    356
+  ],
+  "mouth_center": [
+    448,
+    474
+  ],
+  "layers": {
+    "base": "assets/characters/sudip/base.png",
+    "eyes_half": "assets/characters/sudip/eyes_half.png",
+    "eyes_blink": "assets/characters/sudip/eyes_blink.png",
+    "mouth_closed": "assets/characters/sudip/mouth_closed.png",
+    "mouth_mid": "assets/characters/sudip/mouth_mid.png",
+    "mouth_open": "assets/characters/sudip/mouth_open.png"
+  },
+  "earbuds_in_base": true,
+  "notes": "Locked early-20s Indian male, dark charcoal zip hoodie over heather-grey tee, light stubble, white TWS earbuds in both ears."
+}
